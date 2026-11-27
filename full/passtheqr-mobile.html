@@ -1,0 +1,2527 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <meta name="description" content="PassTheQR mobile reader. Receive a file on your phone from a QR recording, camera or saved QR images. Processing stays in your browser.">
+  <title>PassTheQR | Mobile Reader</title>
+  <style>:root {
+  color-scheme: dark;
+  --bg: #121212;
+  --panel: #1e1e1e;
+  --panel-2: #2a2a2a;
+  --field: #181818;
+  --text: #ededed;
+  --muted: #b4b4b4;
+  --line: #454545;
+  --control-line: #757575;
+  --focus: #e5c796;
+  --accent: #dbdbdb;
+  --accent-text: #e4c89b;
+  --accent-line: #a88c63;
+  --good: #9dceaa;
+  --warning: #e4c083;
+  --danger: #eea098;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
+button, input, select { min-width: 0; max-width: 100%; font: inherit; line-height: 1.5; }
+button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
+button, select, input[type="checkbox"] { cursor: pointer; }
+a { color: var(--accent-text); text-underline-offset: 3px; }
+a:hover { color: var(--focus); }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 4px;
+}
+.shell { width: 100%; min-width: 0; max-width: 1240px; margin: 0 auto; padding: 24px 30px 18px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; min-height: 32px; margin-bottom: 24px; }
+.brand { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; gap: 12px; text-decoration: none; color: var(--text); font-weight: 650; font-size: 1.1rem; letter-spacing: -.02em; }
+.brand:hover { color: var(--text); }
+.pill { min-width: 0; max-width: 100%; color: var(--muted); font-size: .875rem; line-height: 1.5; border: 1px solid var(--line); border-radius: 100px; padding: 6px 12px; white-space: normal; overflow-wrap: anywhere; }
+.page-heading { margin: 24px 0; }
+h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 3.2vw, 2.55rem); font-weight: 650; line-height: 1.15; letter-spacing: -.035em; }
+h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; }
+p { margin-top: 0; }
+.lead { color: var(--muted); margin: 0; max-width: 780px; font-size: 1rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.workspace > *, .panel { min-width: 0; max-width: 100%; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 35px #00000018; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; min-height: 32px; margin-bottom: 24px; }
+.topbar > *, .panel-header > *, .stats > * { min-width: 0; max-width: 100%; }
+.panel-header p { margin-bottom: 0; }
+.muted { color: var(--muted); }
+.button { display: inline-flex; justify-content: center; align-items: center; min-width: 0; max-width: 100%; min-height: 44px; padding: 10px 16px; border: 1px solid var(--control-line); border-radius: 8px; font-weight: 600; line-height: 1.5; text-decoration: none; color: var(--text); background: var(--panel-2); font-size: .9rem; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.button:hover:not(:disabled) { color: var(--text); background: var(--line); border-color: var(--control-line); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.button.primary:hover:not(:disabled) { color: var(--bg); background: var(--text); border-color: var(--text); }
+.button.secondary { background: var(--panel-2); }
+.button:disabled, .button[aria-disabled="true"] { opacity: .43; cursor: not-allowed; }
+.action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.action-grid > * { min-width: 0; width: 100%; }
+.action-grid .full-row { grid-column: 1 / -1; }
+.field-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.section-gap { margin-top: 24px; }
+.check { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-size: .875rem; cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; }
+.field { min-width: 0; }
+.field > label { display: block; font-weight: 550; font-size: .875rem; margin-bottom: 8px; }
+.field > .button { width: 100%; }
+.control { width: 100%; min-width: 0; max-width: 100%; background-color: var(--field); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px; min-height: 44px; padding: 10px 12px; font-size: .875rem; line-height: 1.5; }
+select.control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23b4b4b4' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+input[type="checkbox"] { flex-shrink: 0; accent-color: var(--accent-line); }
+.hint { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.field .hint { margin-top: 8px; }
+p.hint { margin-top: 16px; margin-bottom: 0; }
+.status { min-width: 0; max-width: 100%; color: var(--muted); font-size: .9rem; margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); overflow-wrap: anywhere; }
+.status[data-tone="error"] { color: var(--danger); border-color: var(--danger); }
+.status[data-tone="warning"] { color: var(--warning); border-color: var(--warning); }
+.status[data-tone="success"] { color: var(--good); border-color: var(--good); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat-value { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.stat-label { color: var(--muted); font-size: .875rem; line-height: 1.5; margin-top: 4px; overflow-wrap: anywhere; }
+.progress-track { height: 8px; overflow: hidden; border-radius: 100px; background: var(--line); }
+.progress-fill { height: 100%; border-radius: inherit; background: var(--accent); width: 0; transition: width .2s ease; }
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .875rem; overflow-wrap: anywhere; word-break: break-all; }
+.hidden, [hidden] { display: none !important; }
+.footer { color: var(--muted); margin: 28px 0 4px; font-size: .875rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 960px) {
+  .shell { padding: 18px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .topbar { margin-bottom: 18px; }
+  .page-heading { margin: 24px 0; }
+  .panel { padding: 20px; }
+}
+@media (max-width: 360px) {
+  .action-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 440px) {
+  .shell { padding: 14px; }
+  .topbar { gap: 10px; }
+  .pill { max-width: 100%; text-align: center; padding: 5px 9px; }
+  .brand { font-size: 1rem; gap: 8px; }
+  .panel { padding: 16px; }
+  .stat-value { font-size: 1.1rem; }
+  .stats { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+  <style>
+    .reader-mobile-page{min-height:100vh;min-height:100svh}
+    .reader-mobile-page .shell{max-width:720px;padding:16px 14px 24px;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+    .reader-mobile-page .topbar{margin-bottom:16px}
+    .reader-mobile-page .brand{font-size:1rem}
+    .reader-mobile-page .page-heading{margin:16px 0 20px}
+    .reader-mobile-page h1{font-size:clamp(1.8rem,7vw,2.3rem);margin-bottom:8px}
+    .reader-mobile-page .workspace{grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+    .reader-mobile-page .panel{padding:16px;border-radius:14px}
+    .reader-mobile-page .panel-header{gap:8px;margin-bottom:16px}
+    .reader-mobile-page .panel-header .muted{font-size:.875rem}
+    .reader-mobile-page .button,.reader-mobile-page .control{min-height:48px;font-size:16px;padding:11px 12px;touch-action:manipulation}
+    .reader-mobile-page select.control{padding-right:34px}
+    .reader-mobile-page .field>label{font-size:.9375rem}
+    .reader-mobile-page .field-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+    .reader-mobile-page .field-actions>.button{width:100%}
+    .reader-mobile-page .check{min-height:48px;font-size:16px;gap:10px;touch-action:manipulation}
+    .reader-mobile-page .check input{width:20px;height:20px}
+    .reader-mobile-page .capture-stage{position:relative;display:grid;place-items:center;min-height:12rem;overflow:hidden;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;margin:16px 0}
+    .reader-mobile-page .capture-stage video{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:4/3;object-fit:contain}
+    .reader-mobile-page .capture-empty{padding:20px;text-align:center;color:var(--muted)}
+    .reader-mobile-page .capture-empty strong{display:block;color:var(--text);font-size:1rem;margin-bottom:8px}
+    .reader-mobile-page .capture-empty p{margin:0;font-size:.9375rem}
+    .reader-mobile-page .camera-choice,.reader-mobile-page .video-details{margin-top:16px}
+    .reader-mobile-page .video-filename{display:block;font-size:.9375rem;overflow-wrap:anywhere;margin-bottom:4px}
+    .reader-mobile-page .video-metadata{font-size:.875rem;color:var(--muted)}
+    .reader-mobile-page .video-timeline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:.875rem;font-variant-numeric:tabular-nums;color:var(--muted);margin:16px 0 8px}
+    .reader-mobile-page .video-progress-track{height:6px}
+    .reader-mobile-page .video-note{font-size:.875rem;line-height:1.55;color:var(--muted);margin:12px 0 0}
+    .reader-mobile-page .video-pass-summary{padding:12px;background:var(--panel-2);border-radius:8px;overflow-wrap:anywhere}
+    .reader-mobile-page .video-pass-summary[data-tone="warning"]{color:var(--warning)}
+    .reader-mobile-page .reader-status{min-height:3.5em;margin-top:16px}
+    .reader-mobile-page .reader-progress-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 12px;margin:16px 0 10px}
+    .reader-mobile-page .reader-progress-head strong{font-size:1.8rem;font-variant-numeric:tabular-nums}
+    .reader-mobile-page .reader-progress-head span{font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}
+    .reader-mobile-page .receive-stats{margin:16px 0;gap:10px}
+    .reader-mobile-page .stat-value{font-size:1.1rem}
+    .reader-mobile-page .stat-label{font-size:.8125rem}
+    .reader-mobile-page .receive-details{margin:0}
+    .reader-mobile-page .receive-details>div{padding:12px 0;border-bottom:1px solid var(--line)}
+    .reader-mobile-page .receive-details dt{font-size:.875rem;font-weight:550;color:var(--muted);margin:0 0 5px}
+    .reader-mobile-page .receive-details dd{margin:0;overflow-wrap:anywhere}
+    .reader-mobile-page .receive-details .hash{user-select:all}
+    .reader-mobile-page .mobile-details{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}
+    .reader-mobile-page .mobile-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 0;font-size:16px;font-weight:550;cursor:pointer;list-style:none;touch-action:manipulation}
+    .reader-mobile-page .mobile-details>summary::-webkit-details-marker{display:none}
+    .reader-mobile-page .details-chevron{flex:0 0 20px;color:var(--muted)}
+    .reader-mobile-page .mobile-details[open]>summary .details-chevron{transform:rotate(180deg)}
+    .reader-mobile-page .missing-panel{margin:12px 0;padding:12px;background:var(--panel-2);border-radius:8px}
+    .reader-mobile-page .missing-panel p{margin:5px 0 0;overflow-wrap:anywhere}
+    .reader-mobile-page .receive-actions{margin-top:16px}
+    .reader-mobile-page .reader-caption{margin:12px 0 0;font-size:.875rem;color:var(--muted)}
+    .reader-mobile-page .footer{margin-top:20px}
+  </style>
+</head>
+<body class="reader-mobile-page">
+  <div class="shell">
+    <header class="topbar"><span class="brand">PassTheQR</span></header>
+    <main>
+      <div class="page-heading">
+        <h1>Reader</h1>
+        <p class="lead">Scan a QR sequence or open a recording to receive a file on this phone.</p>
+      </div>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="captureHeading">
+          <div class="panel-header"><h2 id="captureHeading">QR source</h2><span class="pill" id="sourceState">Stopped</span></div>
+          <div class="action-grid">
+            <button type="button" class="button primary full-row" id="startCamera">Start camera</button>
+            <button type="button" class="button secondary" id="chooseVideo">Choose video</button>
+            <button type="button" class="button secondary" id="importImages">Import images</button>
+          </div>
+          <input type="file" id="videoFile" class="sr-only" tabindex="-1" accept="video/*,.mp4,.webm,.mov,.m4v" aria-label="Choose a local QR video">
+          <input type="file" id="imageFiles" class="sr-only" tabindex="-1" accept="image/png,image/jpeg,image/webp,image/bmp" multiple aria-label="Choose QR images or screenshots">
+          <button type="button" class="hidden" id="startScreen" hidden disabled>Scan screen</button>
+          <p id="sourceHelp" hidden></p>
+          <p class="hint">Keep the full QR and its white border visible. You can also open a recording or saved QR images.</p>
+          <div class="field camera-choice hidden" id="cameraChoice">
+            <label for="cameraSelect">Camera</label>
+            <select class="control" id="cameraSelect"></select>
+          </div>
+          <div class="video-details hidden" id="videoDetails">
+            <strong class="video-filename" id="videoName"></strong>
+            <span class="video-metadata" id="videoMetadata"></span>
+          </div>
+          <div class="capture-stage">
+            <video id="captureVideo" class="hidden" playsinline muted aria-label="Live camera preview"></video>
+            <video id="recordedVideo" class="hidden" playsinline muted preload="auto" aria-label="Recorded QR video preview"></video>
+            <div class="capture-empty" id="captureEmpty">
+              <strong id="captureEmptyTitle">Ready to receive</strong>
+              <p id="captureEmptyText">Start the camera to scan another screen, or choose a QR video from this phone.</p>
+            </div>
+          </div>
+          <div class="field"><button type="button" class="button secondary" id="stopCapture" disabled>Stop camera</button></div>
+          <div class="hidden" id="videoControls">
+            <div class="action-grid section-gap">
+              <button type="button" class="button primary full-row" id="scanVideo" disabled>Scan video</button>
+              <button type="button" class="button secondary" id="pauseVideo" disabled>Pause</button>
+              <button type="button" class="button secondary" id="rescanVideo" disabled>Scan again</button>
+            </div>
+            <div class="video-timeline"><span id="videoScanLabel">Pass 1 · 0% sampled · 12 samples/s</span><span id="videoTime">0:00 / 0:00</span></div>
+            <div class="progress-track video-progress-track" id="videoProgress" role="progressbar" aria-label="Current video pass sampled" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="videoProgressFill" style="width:0%"></div></div>
+            <p class="video-note video-pass-summary" id="videoPassSummary">The reader repeats the recording until the file is complete. Pause at any time; collected chunks are retained.</p>
+            <p class="video-note" id="videoScanNote">Automatic sampling adjusts the workload to the device. Repeat passes try different sample times.</p>
+          </div>
+          <div class="status reader-status" id="readerStatus" role="status" aria-live="polite" aria-atomic="true">Choose the camera, a QR video or saved QR images.</div>
+        </section>
+        <section class="panel" aria-labelledby="transferHeading">
+          <div class="panel-header"><h2 id="transferHeading">Transfer progress</h2><p class="muted" id="transferState">Waiting for a transfer</p></div>
+          <div class="reader-progress-head"><strong id="progressPercent">0%</strong><span id="chunkProgress">0 chunks received</span></div>
+          <div class="progress-track" id="transferProgress" role="progressbar" aria-label="Received file chunks" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          <div class="missing-panel hidden" id="missingPanel"><strong id="missingTitle">Waiting for frames</strong><p class="mono" id="missingFrames"></p></div>
+          <div class="stats receive-stats">
+            <div><div class="stat-value" id="receivedCount">0</div><div class="stat-label">Collected</div></div>
+            <div><div class="stat-value" id="duplicateCount">0</div><div class="stat-label">Duplicates</div></div>
+            <div><div class="stat-value" id="receivedBytes">0 B</div><div class="stat-label">Data received</div></div>
+          </div>
+          <dl class="receive-details">
+            <div><dt>File</dt><dd id="fileName">Waiting for file details</dd></div>
+            <div><dt>Original size</dt><dd id="fileSize">Pending</dd></div>
+          </dl>
+          <details class="mobile-details">
+            <summary>Transfer details<svg class="details-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <dl class="receive-details">
+              <div><dt>Encoding</dt><dd id="fileEncoding">Pending</dd></div>
+              <div><dt>Transfer ID</dt><dd class="mono" id="transferId">Pending</dd></div>
+              <div><dt>Expected SHA-256</dt><dd class="mono hash" id="expectedHash">Pending</dd></div>
+            </dl>
+          </details>
+          <div class="field section-gap">
+            <label for="passphrase">Passphrase (if encrypted)</label>
+            <input class="control" id="passphrase" type="password" maxlength="1024" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="passphraseHelp">
+            <div class="field-actions">
+              <button type="button" class="button secondary" id="unlockFile" disabled>Unlock file</button>
+              <label class="check"><input type="checkbox" id="showPassphrase"> Show passphrase</label>
+            </div>
+            <p class="hint" id="passphraseHelp">Enter the key only for encrypted transfers. Unencrypted transfers need no passphrase.</p>
+          </div>
+          <div class="action-grid receive-actions">
+            <button type="button" class="button primary full-row" id="downloadFile" disabled>Download file</button>
+            <button type="button" class="button secondary full-row" id="resetReader">Reset reader</button>
+          </div>
+          <p class="reader-caption" id="integrityNote">Download becomes available after verification and, if encrypted, authenticated decryption.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="footer">Files and keys stay in this browser. Keep this page open until you have downloaded the file.</footer>
+  </div>
+  <script>(function (root) {
+  'use strict';
+
+  const blockRows = [
+    [26,7,1,10,1,13,1,17,1],
+    [44,10,1,16,1,22,1,28,1],
+    [70,15,1,26,1,18,2,22,2],
+    [100,20,1,18,2,26,2,16,4],
+    [134,26,1,24,2,18,4,22,4],
+    [172,18,2,16,4,24,4,28,4],
+    [196,20,2,18,4,18,6,26,5],
+    [242,24,2,22,4,22,6,26,6],
+    [292,30,2,22,5,20,8,24,8],
+    [346,18,4,26,5,24,8,28,8],
+    [404,20,4,30,5,28,8,24,11],
+    [466,24,4,22,8,26,10,28,11],
+    [532,26,4,22,9,24,12,22,16],
+    [581,30,4,24,9,20,16,24,16],
+    [655,22,6,24,10,30,12,24,18],
+    [733,24,6,28,10,24,17,30,16],
+    [815,28,6,28,11,28,16,28,19],
+    [901,30,6,26,13,28,18,28,21],
+    [991,28,7,26,14,26,21,26,25],
+    [1085,28,8,26,16,30,20,28,25],
+    [1156,28,8,26,17,28,23,30,25],
+    [1258,28,9,28,17,30,23,24,34],
+    [1364,30,9,28,18,30,25,30,30],
+    [1474,30,10,28,20,30,27,30,32],
+    [1588,26,12,28,21,30,29,30,35],
+    [1706,28,12,28,23,28,34,30,37],
+    [1828,30,12,28,25,30,34,30,40],
+    [1921,30,13,28,26,30,35,30,42],
+    [2051,30,14,28,28,30,38,30,45],
+    [2185,30,15,28,29,30,40,30,48],
+    [2323,30,16,28,31,30,43,30,51],
+    [2465,30,17,28,33,30,45,30,54],
+    [2611,30,18,28,35,30,48,30,57],
+    [2761,30,19,28,37,30,51,30,60],
+    [2876,30,19,28,38,30,53,30,63],
+    [3034,30,20,28,40,30,56,30,66],
+    [3196,30,21,28,43,30,59,30,70],
+    [3362,30,22,28,45,30,62,30,74],
+    [3532,30,24,28,47,30,65,30,77],
+    [3706,30,25,28,49,30,68,30,81]
+  ];
+  const levelBits = Object.freeze({L: 1, M: 0, Q: 3, H: 2});
+  const powers = new Uint8Array(510);
+  const logarithms = new Uint8Array(256);
+  let fieldElement = 1;
+  for (let exponent = 0; exponent < 255; exponent++) {
+    powers[exponent] = fieldElement;
+    logarithms[fieldElement] = exponent;
+    fieldElement <<= 1;
+    if (fieldElement & 256) fieldElement ^= 0x11d;
+  }
+  for (let exponent = 255; exponent < powers.length; exponent++) powers[exponent] = powers[exponent - 255];
+
+  function gfMul(a, b) {
+    return a === 0 || b === 0 ? 0 : powers[logarithms[a] + logarithms[b]];
+  }
+  function gfDiv(a, b) {
+    if (b === 0) throw new RangeError('Division by zero in the code field.');
+    return a === 0 ? 0 : powers[(logarithms[a] - logarithms[b] + 255) % 255];
+  }
+  function gfPow(exponent) {
+    return powers[((exponent % 255) + 255) % 255];
+  }
+  function checkVersion(version) {
+    if (!Number.isInteger(version) || version < 1 || version > 40) throw new RangeError('QR version must be between 1 and 40.');
+  }
+  function spec(version, level) {
+    checkVersion(version);
+    const levelIndex = ['L', 'M', 'Q', 'H'].indexOf(level);
+    if (levelIndex < 0) throw new RangeError('Unknown QR error correction level.');
+    const row = blockRows[version - 1];
+    const ecc = row[1 + levelIndex * 2];
+    const count = row[2 + levelIndex * 2];
+    const data = row[0] - ecc * count;
+    const shortData = Math.floor(data / count);
+    const longCount = data % count;
+    const groups = [{count: count - longCount, data: shortData}];
+    if (longCount) groups.push({count: longCount, data: shortData + 1});
+    return {version, size: 17 + 4 * version, total: row[0], data, ecc, groups};
+  }
+  function alignment(version) {
+    checkVersion(version);
+    if (version === 1) return [];
+    const count = 2 + Math.floor(version / 7);
+    const step = version === 32 ? 26 : 2 * Math.ceil((2 * version + 2) / (count - 1));
+    const positions = [6];
+    for (let index = count - 2; index >= 0; index--) positions.push(4 * version + 10 - index * step);
+    return positions;
+  }
+  function bch(value, degree, polynomial) {
+    let remainder = value << degree;
+    for (let bit = 31 - Math.clz32(remainder); bit >= degree; bit--) {
+      if ((remainder >>> bit) & 1) remainder ^= polynomial << (bit - degree);
+    }
+    return (value << degree) | remainder;
+  }
+  function formatWord(level, mask) {
+    if (!Object.prototype.hasOwnProperty.call(levelBits, level)) throw new RangeError('Unknown QR error correction level.');
+    if (!Number.isInteger(mask) || mask < 0 || mask > 7) throw new RangeError('QR mask must be between 0 and 7.');
+    return bch((levelBits[level] << 3) | mask, 10, 0x537) ^ 0x5412;
+  }
+  function versionWord(version) {
+    checkVersion(version);
+    return bch(version, 12, 0x1f25);
+  }
+  function maskBit(mask, x, y) {
+    switch (mask) {
+      case 0: return (x + y) % 2 === 0;
+      case 1: return y % 2 === 0;
+      case 2: return x % 3 === 0;
+      case 3: return (x + y) % 3 === 0;
+      case 4: return (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0;
+      case 5: return (x * y) % 2 + (x * y) % 3 === 0;
+      case 6: return ((x * y) % 2 + (x * y) % 3) % 2 === 0;
+      case 7: return ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+      default: throw new RangeError('QR mask must be between 0 and 7.');
+    }
+  }
+  function formatCoordinates(size) {
+    const first = [], second = [];
+    for (let bit = 0; bit < 15; bit++) {
+      if (bit < 6) first.push(bit * size + 8);
+      else if (bit === 6) first.push(7 * size + 8);
+      else if (bit === 7) first.push(8 * size + 8);
+      else if (bit === 8) first.push(8 * size + 7);
+      else first.push(8 * size + 14 - bit);
+      second.push(bit < 8 ? 8 * size + size - 1 - bit : (size - 15 + bit) * size + 8);
+    }
+    return [first, second];
+  }
+  function writeFormat(grid, level, mask) {
+    const word = formatWord(level, mask);
+    for (const positions of formatCoordinates(grid.size)) {
+      for (let bit = 0; bit < 15; bit++) grid.cells[positions[bit]] = (word >>> bit) & 1;
+    }
+    grid.cells[(grid.size - 8) * grid.size + 8] = 1;
+  }
+  const layouts = new Map();
+  function makeGrid(version) {
+    checkVersion(version);
+    if (!layouts.has(version)) {
+      const size = 17 + version * 4;
+      const cells = new Uint8Array(size * size);
+      const reserved = new Uint8Array(cells.length);
+      function fixed(x, y, dark) {
+        if (x < 0 || y < 0 || x >= size || y >= size) return;
+        const at = y * size + x;
+        reserved[at] = 1;
+        cells[at] = dark ? 1 : 0;
+      }
+      for (const [left, top] of [[0, 0], [size - 7, 0], [0, size - 7]]) {
+        for (let y = -1; y <= 7; y++) for (let x = -1; x <= 7; x++) {
+          const inside = x >= 0 && x <= 6 && y >= 0 && y <= 6;
+          const dark = inside && (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4));
+          fixed(left + x, top + y, dark);
+        }
+      }
+      for (let coordinate = 8; coordinate < size - 8; coordinate++) {
+        fixed(6, coordinate, coordinate % 2 === 0);
+        fixed(coordinate, 6, coordinate % 2 === 0);
+      }
+      const centers = alignment(version);
+      const last = centers[centers.length - 1];
+      for (const y of centers) for (const x of centers) {
+        if ((x === 6 && (y === 6 || y === last)) || (x === last && y === 6)) continue;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+          const ring = Math.max(Math.abs(dx), Math.abs(dy));
+          fixed(x + dx, y + dy, ring !== 1);
+        }
+      }
+      for (const positions of formatCoordinates(size)) for (const at of positions) reserved[at] = 1;
+      fixed(8, size - 8, true);
+      if (version >= 7) {
+        const word = versionWord(version);
+        for (let bit = 0; bit < 18; bit++) {
+          const x = size - 11 + bit % 3, y = Math.floor(bit / 3);
+          fixed(x, y, (word >>> bit) & 1);
+          fixed(y, x, (word >>> bit) & 1);
+        }
+      }
+      const dataPositions = [];
+      let upwards = true;
+      for (let right = size - 1; right > 0; right -= 2) {
+        if (right === 6) right = 5;
+        for (let row = 0; row < size; row++) {
+          const y = upwards ? size - 1 - row : row;
+          for (const x of [right, right - 1]) if (!reserved[y * size + x]) dataPositions.push(y * size + x);
+        }
+        upwards = !upwards;
+      }
+      layouts.set(version, {size, cells, reserved, dataPositions});
+    }
+    const cached = layouts.get(version);
+    return {size: cached.size, cells: cached.cells.slice(), reserved: cached.reserved.slice(), dataPositions: cached.dataPositions.slice()};
+  }
+
+  const api = Object.freeze({spec, makeGrid, writeFormat, maskBit, formatWord, versionWord, alignment, gfMul, gfDiv, gfPow});
+  root.QRCore = api;
+})(typeof globalThis === 'object' ? globalThis : this);
+
+(function (root) {
+  'use strict';
+
+  const C = root.QRCore;
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  const layouts = new Map();
+  const formats = [];
+  for (const level of ['L', 'M', 'Q', 'H']) for (let mask = 0; mask < 8; mask++) formats.push({level, mask, word: C.formatWord(level, mask)});
+
+  function population(value) {
+    let count = 0;
+    while (value) { value &= value - 1; count++; }
+    return count;
+  }
+
+  function syndromes(word, count) {
+    const out = new Uint8Array(count);
+    for (let exponent = 0; exponent < count; exponent++) {
+      const x = C.gfPow(exponent);
+      let value = 0;
+      for (const byte of word) value = C.gfMul(value, x) ^ byte;
+      out[exponent] = value;
+    }
+    return out;
+  }
+
+  function repair(word, count) {
+    const syndrome = syndromes(word, count);
+    if (syndrome.every(value => value === 0)) return 0;
+    let locator = new Uint8Array(count + 1), previous = new Uint8Array(count + 1);
+    locator[0] = previous[0] = 1;
+    let length = 0, shift = 1, last = 1;
+    for (let step = 0; step < count; step++) {
+      let discrepancy = syndrome[step];
+      for (let j = 1; j <= length; j++) discrepancy ^= C.gfMul(locator[j], syndrome[step - j]);
+      if (!discrepancy) { shift++; continue; }
+      const saved = locator.slice();
+      const factor = C.gfDiv(discrepancy, last);
+      for (let j = 0; j + shift <= count; j++) locator[j + shift] ^= C.gfMul(factor, previous[j]);
+      if (2 * length <= step) {
+        length = step + 1 - length;
+        previous = saved;
+        last = discrepancy;
+        shift = 1;
+      } else shift++;
+    }
+    if (!length || length * 2 > count) return -1;
+    const positions = [], roots = [];
+    for (let position = 0; position < word.length; position++) {
+      const power = word.length - 1 - position;
+      const inverse = C.gfPow(-power);
+      let value = locator[length];
+      for (let j = length - 1; j >= 0; j--) value = C.gfMul(value, inverse) ^ locator[j];
+      if (value === 0) { positions.push(position); roots.push(C.gfPow(power)); }
+    }
+    if (positions.length !== length) return -1;
+    const system = Array.from({length}, (_, row) => {
+      const values = new Uint8Array(length + 1);
+      for (let col = 0; col < length; col++) {
+        let power = 1;
+        for (let n = 0; n < row; n++) power = C.gfMul(power, roots[col]);
+        values[col] = power;
+      }
+      values[length] = syndrome[row];
+      return values;
+    });
+    for (let col = 0; col < length; col++) {
+      let pivot = col;
+      while (pivot < length && !system[pivot][col]) pivot++;
+      if (pivot === length) return -1;
+      [system[col], system[pivot]] = [system[pivot], system[col]];
+      const divisor = system[col][col];
+      for (let n = col; n <= length; n++) system[col][n] = C.gfDiv(system[col][n], divisor);
+      for (let row = 0; row < length; row++) {
+        if (row === col || !system[row][col]) continue;
+        const multiple = system[row][col];
+        for (let n = col; n <= length; n++) system[row][n] ^= C.gfMul(multiple, system[col][n]);
+      }
+    }
+    for (let n = 0; n < length; n++) word[positions[n]] ^= system[n][length];
+    return syndromes(word, count).every(value => value === 0) ? length : -1;
+  }
+
+  function textBytes(bytes, eci) {
+    if (eci === 3) {
+      let text = '';
+      for (const byte of bytes) text += String.fromCharCode(byte);
+      return text;
+    }
+    const encodings = {20: 'shift_jis', 26: 'utf-8', 27: 'ascii', 28: 'big5', 29: 'gb18030', 30: 'euc-kr'};
+    if (eci !== null && !encodings[eci]) throw new Error('Unsupported character assignment.');
+    try { return new TextDecoder(encodings[eci] || 'utf-8', {fatal: true}).decode(bytes); }
+    catch (error) {
+      if (eci !== null) throw error;
+      let text = '';
+      for (const byte of bytes) text += String.fromCharCode(byte);
+      return text;
+    }
+  }
+
+  function parseData(bytes, version) {
+    let offset = 0, text = '', eci = null, fnc = false;
+    const binary = [], chunks = [];
+    const group = version <= 9 ? 0 : version <= 26 ? 1 : 2;
+    function take(count) {
+      if (count < 0 || offset + count > bytes.length * 8) throw new Error('Truncated symbol data.');
+      let value = 0;
+      while (count--) { value = value * 2 + ((bytes[offset >>> 3] >>> (7 - (offset & 7))) & 1); offset++; }
+      return value;
+    }
+    function append(value, raw, type) {
+      for (const byte of raw) binary.push(byte);
+      text += value;
+      chunks.push({type, text: value, bytes: raw});
+    }
+    while (offset + 4 <= bytes.length * 8) {
+      const mode = take(4);
+      if (mode === 0) break;
+      if (mode === 7) {
+        const prefix = take(8);
+        if (!(prefix & 128)) eci = prefix;
+        else if (!(prefix & 64)) eci = ((prefix & 63) << 8) | take(8);
+        else if (!(prefix & 32)) eci = ((prefix & 31) << 16) | take(16);
+        else throw new Error('Invalid character assignment.');
+        continue;
+      }
+      if (mode === 3) { take(16); continue; }
+      if (mode === 5 || mode === 9) { fnc = true; if (mode === 9) take(8); continue; }
+      if (mode === 1) {
+        let count = take([10, 12, 14][group]), value = '';
+        while (count >= 3) { const n = take(10); if (n >= 1000) throw new Error('Invalid numeric group.'); value += String(n).padStart(3, '0'); count -= 3; }
+        if (count) { const n = take(count === 2 ? 7 : 4); if (n >= (count === 2 ? 100 : 10)) throw new Error('Invalid numeric group.'); value += String(n).padStart(count, '0'); }
+        append(value, Uint8Array.from(value, ch => ch.charCodeAt(0)), 'numeric');
+      } else if (mode === 2) {
+        let count = take([9, 11, 13][group]), value = '';
+        while (count >= 2) { const n = take(11); if (n >= 2025) throw new Error('Invalid alphanumeric pair.'); value += alphabet[Math.floor(n / 45)] + alphabet[n % 45]; count -= 2; }
+        if (count) { const n = take(6); if (n >= 45) throw new Error('Invalid alphanumeric value.'); value += alphabet[n]; }
+        if (fnc) value = value.replace(/%%|%/g, match => match === '%%' ? '%' : '\x1d');
+        append(value, Uint8Array.from(value, ch => ch.charCodeAt(0)), 'alphanumeric');
+      } else if (mode === 4) {
+        const count = take(group === 0 ? 8 : 16);
+        if (count > Math.floor((bytes.length * 8 - offset) / 8)) throw new Error('Invalid byte length.');
+        const raw = new Uint8Array(count);
+        for (let n = 0; n < count; n++) raw[n] = take(8);
+        append(textBytes(raw, eci), raw, 'byte');
+      } else if (mode === 8) {
+        const count = take([8, 10, 12][group]), raw = new Uint8Array(count * 2);
+        for (let n = 0; n < count; n++) {
+          const packed = take(13);
+          let value = (Math.floor(packed / 192) << 8) | (packed % 192);
+          value += value < 0x1f00 ? 0x8140 : 0xc140;
+          raw[n * 2] = value >>> 8; raw[n * 2 + 1] = value & 255;
+        }
+        append(new TextDecoder('shift_jis', {fatal: true}).decode(raw), raw, 'kanji');
+      } else throw new Error('Unsupported symbol mode.');
+    }
+    return {data: text, binaryData: Uint8Array.from(binary), chunks};
+  }
+
+  function formatCandidates(modules, size) {
+    let first = 0, second = 0;
+    for (let bit = 0; bit < 15; bit++) {
+      let x, y;
+      if (bit < 6) { x = 8; y = bit; }
+      else if (bit === 6) { x = 8; y = 7; }
+      else if (bit === 7) { x = 8; y = 8; }
+      else if (bit === 8) { x = 7; y = 8; }
+      else { x = 14 - bit; y = 8; }
+      first |= (modules[y * size + x] ? 1 : 0) << bit;
+      if (bit < 8) { x = size - 1 - bit; y = 8; }
+      else { x = 8; y = size - 15 + bit; }
+      second |= (modules[y * size + x] ? 1 : 0) << bit;
+    }
+    return formats.map(format => ({...format, distance: Math.min(population(first ^ format.word), population(second ^ format.word))}))
+      .filter(format => format.distance <= 3).sort((a, b) => a.distance - b.distance);
+  }
+
+  function readMatrix(modules, size) {
+    const version = (size - 17) / 4;
+    if (version >= 7) {
+      let first = 0, second = 0;
+      for (let bit = 0; bit < 18; bit++) {
+        const x = size - 11 + bit % 3, y = Math.floor(bit / 3);
+        first |= (modules[y * size + x] ? 1 : 0) << bit;
+        second |= (modules[x * size + y] ? 1 : 0) << bit;
+      }
+      const expected = C.versionWord(version);
+      if (Math.min(population(first ^ expected), population(second ^ expected)) > 3) return null;
+    }
+    if (!layouts.has(version)) layouts.set(version, C.makeGrid(version));
+    const positions = layouts.get(version).dataPositions;
+    for (const format of formatCandidates(modules, size)) {
+      const spec = C.spec(version, format.level), words = new Uint8Array(spec.total);
+      for (let bit = 0; bit < spec.total * 8; bit++) {
+        const at = positions[bit], y = Math.floor(at / size), x = at % size;
+        words[bit >>> 3] |= ((modules[at] ? 1 : 0) ^ (C.maskBit(format.mask, x, y) ? 1 : 0)) << (7 - (bit & 7));
+      }
+      const blocks = [];
+      for (const group of spec.groups) for (let n = 0; n < group.count; n++) blocks.push({data: group.data, words: new Uint8Array(group.data + spec.ecc)});
+      const maximum = Math.max(...blocks.map(block => block.data));
+      let offset = 0;
+      for (let col = 0; col < maximum; col++) for (const block of blocks) if (col < block.data) block.words[col] = words[offset++];
+      for (let col = 0; col < spec.ecc; col++) for (const block of blocks) block.words[block.data + col] = words[offset++];
+      const data = new Uint8Array(spec.data);
+      let errors = 0, target = 0, valid = true;
+      for (const block of blocks) {
+        const count = repair(block.words, spec.ecc);
+        if (count < 0) { valid = false; break; }
+        errors += count;
+        data.set(block.words.subarray(0, block.data), target);
+        target += block.data;
+      }
+      if (!valid) continue;
+      try { return {...parseData(data, version), version, errorCorrectionLevel: format.level, mask: format.mask, correctedErrors: errors}; }
+      catch (_) { continue; }
+    }
+    return null;
+  }
+
+  function decodeMatrix(modules, size) {
+    if (!Number.isInteger(size) || size < 21 || size > 177 || (size - 17) % 4 || !modules || modules.length !== size * size) return null;
+    let result = readMatrix(modules, size);
+    if (result) return result;
+    const transposed = new Uint8Array(size * size);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) transposed[y * size + x] = modules[x * size + y] ? 1 : 0;
+    result = readMatrix(transposed, size);
+    if (result) result.mirrored = true;
+    return result;
+  }
+
+  function grayscale(rgba, width, height) {
+    const gray = new Uint8Array(width * height), histogram = new Uint32Array(256);
+    for (let n = 0; n < gray.length; n++) {
+      const at = n * 4, alpha = rgba[at + 3];
+      const value = (77 * rgba[at] + 150 * rgba[at + 1] + 29 * rgba[at + 2] + 128) >>> 8;
+      gray[n] = Math.round((value * alpha + 255 * (255 - alpha)) / 255);
+      histogram[gray[n]]++;
+    }
+    let sum = 0;
+    for (let n = 0; n < 256; n++) sum += n * histogram[n];
+    let count = 0, left = 0, best = -1, threshold = 127;
+    for (let n = 0; n < 255; n++) {
+      count += histogram[n]; left += n * histogram[n];
+      if (!count || count === gray.length) continue;
+      const delta = left / count - (sum - left) / (gray.length - count);
+      const score = count * (gray.length - count) * delta * delta;
+      if (score > best) { best = score; threshold = n; }
+    }
+    return {gray, threshold};
+  }
+
+  function thresholdImage(gray, width, height, threshold, adaptive) {
+    const binary = new Uint8Array(gray.length);
+    if (!adaptive) { for (let n = 0; n < gray.length; n++) binary[n] = gray[n] <= threshold ? 1 : 0; return binary; }
+    const tile = 16, cols = Math.ceil(width / tile), rows = Math.ceil(height / tile);
+    const low = new Uint8Array(cols * rows).fill(255), high = new Uint8Array(cols * rows);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const value = gray[y * width + x], at = Math.floor(y / tile) * cols + Math.floor(x / tile);
+      if (value < low[at]) low[at] = value;
+      if (value > high[at]) high[at] = value;
+    }
+    const cutoffs = new Uint8Array(cols * rows);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      let darkest = 255, lightest = 0;
+      for (let yy = Math.max(0, y - 1); yy <= Math.min(rows - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(cols - 1, x + 1); xx++) {
+        darkest = Math.min(darkest, low[yy * cols + xx]); lightest = Math.max(lightest, high[yy * cols + xx]);
+      }
+      cutoffs[y * cols + x] = lightest - darkest >= 20 ? (darkest + lightest) / 2 : threshold;
+    }
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) binary[y * width + x] = gray[y * width + x] <= cutoffs[Math.floor(y / tile) * cols + Math.floor(x / tile)] ? 1 : 0;
+    return binary;
+  }
+
+  function ratio(runs, center, tolerance) {
+    const total = runs.reduce((sum, value) => sum + value, 0);
+    const module = center === 1 ? (runs[1] + runs[2] + runs[3]) / 3 : total / (4 + center);
+    if (module < 0.65) return 0;
+    if (center === 1) {
+      if (runs[0] < module * 0.45 || runs[4] < module * 0.45) return 0;
+      for (let n = 1; n <= 3; n++) if (Math.abs(runs[n] - module) > module * tolerance) return 0;
+      return module;
+    }
+    for (let n = 0; n < 5; n++) if (Math.abs(runs[n] - module * (n === 2 ? center : 1)) > module * tolerance * (n === 2 ? center : 1)) return 0;
+    return module;
+  }
+
+  function cross(binary, width, height, x, y, vertical, expected, center) {
+    const limit = vertical ? height : width, fixed = Math.floor(vertical ? x : y), position = Math.floor(vertical ? y : x);
+    if (fixed < 0 || fixed >= (vertical ? width : height) || position < 0 || position >= limit) return null;
+    const pixel = at => binary[vertical ? at * width + fixed : fixed * width + at];
+    if (!pixel(position)) return null;
+    const runs = [0, 0, 1, 0, 0];
+    let before = position - 1, after = position + 1;
+    const maximum = Math.max(6, expected * (4 + center) * 1.8);
+    while (before >= 0 && pixel(before) && runs[2] < maximum) { runs[2]++; before--; }
+    while (after < limit && pixel(after) && runs[2] < maximum) { runs[2]++; after++; }
+    const midpoint = (before + 1 + after) / 2;
+    for (let index = 1; index >= 0; index--) {
+      const color = index === 0 ? 1 : 0;
+      while (before >= 0 && pixel(before) === color && runs[index] < maximum) { runs[index]++; before--; }
+    }
+    for (let index = 3; index <= 4; index++) {
+      const color = index === 4 ? 1 : 0;
+      while (after < limit && pixel(after) === color && runs[index] < maximum) { runs[index]++; after++; }
+    }
+    const module = ratio(runs, center, 0.8);
+    if (!module || Math.abs(module - expected) > expected * 0.9) return null;
+    return {center: midpoint, module};
+  }
+
+  function patternCenters(binary, width, height, center = 3, region = null) {
+    const bounds = region || {left: 0, top: 0, right: width, bottom: height};
+    const points = [], step = !region && height > 1100 ? 2 : 1;
+    for (let y = bounds.top; y < bounds.bottom; y += step) {
+      const runs = [], starts = [], colors = [];
+      let start = bounds.left, last = binary[y * width + start];
+      for (let x = bounds.left + 1; x <= bounds.right; x++) {
+        const value = x < bounds.right ? binary[y * width + x] : 1 - last;
+        if (value === last) continue;
+        runs.push(x - start); starts.push(start); colors.push(last);
+        if (runs.length > 5) { runs.shift(); starts.shift(); colors.shift(); }
+        if (runs.length === 5 && colors[0] && colors[2] && colors[4]) {
+          const module = ratio(runs, center, center === 3 ? 0.7 : 0.65);
+          if (module) {
+            const guessed = starts[2] + runs[2] / 2;
+            const v = cross(binary, width, height, guessed, y + 0.5, true, module, center);
+            const h = v && cross(binary, width, height, guessed, v.center, false, v.module, center);
+            if (h) {
+              const vv = cross(binary, width, height, h.center, v.center, true, h.module, center);
+              if (vv) {
+                const scale = (h.module + vv.module) / 2, px = h.center, py = vv.center;
+                const existing = points.find(point => Math.abs(point.x - px) < scale * 1.5 && Math.abs(point.y - py) < scale * 1.5 && Math.abs(point.module - scale) < scale * 0.7);
+                if (existing) {
+                  existing.x = (existing.x * existing.count + px) / (existing.count + 1);
+                  existing.y = (existing.y * existing.count + py) / (existing.count + 1);
+                  existing.module = (existing.module * existing.count + scale) / (existing.count + 1);
+                  existing.count++;
+                } else if (points.length < 256) points.push({x: px, y: py, module: scale, count: 1});
+              }
+            }
+          }
+        }
+        start = x; last = value;
+      }
+    }
+    return points.filter(point => point.count >= (center === 3 ? 2 : 1)).sort((a, b) => b.count - a.count);
+  }
+
+  function length(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+  function finderTriples(points) {
+    const source = points.slice(0, 24), triples = [];
+    for (let a = 0; a < source.length; a++) for (let b = a + 1; b < source.length; b++) for (let c = b + 1; c < source.length; c++) {
+      const p = [source[a], source[b], source[c]];
+      const opposite = [length(p[1], p[2]), length(p[0], p[2]), length(p[0], p[1])];
+      const index = opposite.indexOf(Math.max(...opposite));
+      const tl = p[index]; let tr = p[(index + 1) % 3], bl = p[(index + 2) % 3];
+      let ux = tr.x - tl.x, uy = tr.y - tl.y, vx = bl.x - tl.x, vy = bl.y - tl.y;
+      if (ux * vy - uy * vx < 0) { [tr, bl] = [bl, tr]; [ux, uy, vx, vy] = [vx, vy, ux, uy]; }
+      const horizontal = Math.hypot(ux, uy), vertical = Math.hypot(vx, vy);
+      const angle = Math.abs(ux * vx + uy * vy) / (horizontal * vertical);
+      const scale = (tl.module + tr.module + bl.module) / 3;
+      const spread = Math.max(tl.module, tr.module, bl.module) / Math.min(tl.module, tr.module, bl.module);
+      if (angle > 0.65 || horizontal / vertical > 3 || vertical / horizontal > 3 || Math.min(horizontal, vertical) < scale * 10 || spread > 2.8) continue;
+      const score = angle * 5 + Math.abs(Math.log(horizontal / vertical)) + Math.log(spread) - Math.min(tl.count, tr.count, bl.count) * 0.015;
+      triples.push({tl, tr, bl, horizontal, vertical, score});
+    }
+    return triples.sort((a, b) => a.score - b.score).slice(0, 24);
+  }
+
+  function axialModule(binary, width, height, point, towards) {
+    const distance = length(point, towards), ux = (towards.x - point.x) / distance, uy = (towards.y - point.y) / distance;
+    const pixel = offset => {
+      const x = Math.floor(point.x + ux * offset), y = Math.floor(point.y + uy * offset);
+      return x >= 0 && y >= 0 && x < width && y < height ? binary[y * width + x] : -1;
+    };
+    if (pixel(0) !== 1) return point.module;
+    let span = 0;
+    for (const direction of [-1, 1]) {
+      let offset = 0, color = 1, changes = 0;
+      const maximum = point.module * 7 + 5;
+      while (offset < maximum && changes < 3) {
+        offset += 0.5;
+        const next = pixel(offset * direction);
+        if (next < 0) break;
+        if (next !== color) { changes++; color = next; }
+      }
+      if (changes !== 3) return point.module;
+      span += offset - 0.25;
+    }
+    return span / 7;
+  }
+
+  function dimensions(binary, width, height, triple) {
+    const h1 = axialModule(binary, width, height, triple.tl, triple.tr), h2 = axialModule(binary, width, height, triple.tr, triple.tl);
+    const v1 = axialModule(binary, width, height, triple.tl, triple.bl), v2 = axialModule(binary, width, height, triple.bl, triple.tl);
+    const horizontal = triple.horizontal / Math.sqrt(h1 * h2) + 7, vertical = triple.vertical / Math.sqrt(v1 * v2) + 7;
+    const guesses = [(horizontal + vertical) / 2, horizontal, vertical];
+    const out = [];
+    for (const guess of guesses) {
+      const nearest = 17 + 4 * Math.round((guess - 17) / 4);
+      for (const delta of [0, -4, 4]) { const size = nearest + delta; if (size >= 21 && size <= 177 && !out.includes(size)) out.push(size); }
+    }
+    return out.slice(0, 9);
+  }
+
+  function affine(triple, size) {
+    const ux = (triple.tr.x - triple.tl.x) / (size - 7), uy = (triple.tr.y - triple.tl.y) / (size - 7);
+    const vx = (triple.bl.x - triple.tl.x) / (size - 7), vy = (triple.bl.y - triple.tl.y) / (size - 7);
+    return (x, y) => ({x: triple.tl.x + (x - 3.5) * ux + (y - 3.5) * vx, y: triple.tl.y + (x - 3.5) * uy + (y - 3.5) * vy});
+  }
+
+  function projective(from, to) {
+    const equations = [];
+    for (let n = 0; n < 4; n++) {
+      const [x, y] = from[n], {x: u, y: v} = to[n];
+      equations.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
+      equations.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
+    }
+    for (let col = 0; col < 8; col++) {
+      let pivot = col;
+      for (let row = col + 1; row < 8; row++) if (Math.abs(equations[row][col]) > Math.abs(equations[pivot][col])) pivot = row;
+      if (Math.abs(equations[pivot][col]) < 1e-9) return null;
+      [equations[col], equations[pivot]] = [equations[pivot], equations[col]];
+      const divisor = equations[col][col];
+      for (let n = col; n <= 8; n++) equations[col][n] /= divisor;
+      for (let row = 0; row < 8; row++) {
+        if (row === col) continue;
+        const factor = equations[row][col];
+        for (let n = col; n <= 8; n++) equations[row][n] -= factor * equations[col][n];
+      }
+    }
+    const h = equations.map(row => row[8]);
+    return (x, y) => { const divisor = h[6] * x + h[7] * y + 1; return {x: (h[0] * x + h[1] * y + h[2]) / divisor, y: (h[3] * x + h[4] * y + h[5]) / divisor}; };
+  }
+
+  function alignmentCandidates(binary, width, height, triple, size, map) {
+    const guessed = map(size - 6.5, size - 6.5), radius = Math.max(triple.horizontal, triple.vertical) * 0.24;
+    const region = {left: Math.max(0, Math.floor(guessed.x - radius)), top: Math.max(0, Math.floor(guessed.y - radius)), right: Math.min(width, Math.ceil(guessed.x + radius)), bottom: Math.min(height, Math.ceil(guessed.y + radius))};
+    if (region.left >= region.right || region.top >= region.bottom) return [];
+    const ux = (triple.tr.x - triple.tl.x) / (size - 7), uy = (triple.tr.y - triple.tl.y) / (size - 7);
+    const vx = (triple.bl.x - triple.tl.x) / (size - 7), vy = (triple.bl.y - triple.tl.y) / (size - 7);
+    const candidates = [];
+    for (const point of patternCenters(binary, width, height, 1, region)) {
+      let best = Infinity;
+      for (const factor of [0.8, 1, 1.2]) {
+        let errors = 0;
+        for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) {
+          const px = Math.floor(point.x + factor * (ux * x + vx * y)), py = Math.floor(point.y + factor * (uy * x + vy * y));
+          const expected = Math.max(Math.abs(x), Math.abs(y)) === 1 ? 0 : 1;
+          if (px < 0 || py < 0 || px >= width || py >= height || binary[py * width + px] !== expected) errors++;
+        }
+        best = Math.min(best, errors);
+      }
+      if (best <= 5) candidates.push({...point, score: best + length(point, guessed) / radius * 1.5 - Math.min(6, point.count) * 0.12});
+    }
+    return candidates.sort((a, b) => a.score - b.score).slice(0, 6);
+  }
+
+  function sample(binary, width, height, size, map, spread) {
+    const cells = new Uint8Array(size * size);
+    const offsets = spread ? [[0, 0], [-0.2, 0], [0.2, 0], [0, -0.2], [0, 0.2]] : [[0, 0]];
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      let dark = 0;
+      for (const [dx, dy] of offsets) {
+        const point = map(x + 0.5 + dx, y + 0.5 + dy), px = Math.floor(point.x), py = Math.floor(point.y);
+        if (!Number.isFinite(px) || px < 0 || py < 0 || px >= width || py >= height) return null;
+        dark += binary[py * width + px];
+      }
+      cells[y * size + x] = dark * 2 > offsets.length ? 1 : 0;
+    }
+    return cells;
+  }
+
+  function locateAndDecode(binary, width, height) {
+    const triples = finderTriples(patternCenters(binary, width, height));
+    for (const triple of triples) for (const size of dimensions(binary, width, height, triple)) {
+      const linear = affine(triple, size);
+      const transforms = [{map: linear, alignment: null}];
+      if (size > 21) for (const point of alignmentCandidates(binary, width, height, triple, size, linear)) {
+        const map = projective([[3.5, 3.5], [size - 3.5, 3.5], [3.5, size - 3.5], [size - 6.5, size - 6.5]], [triple.tl, triple.tr, triple.bl, point]);
+        if (map) transforms.push({map, alignment: point});
+      }
+      for (const transform of transforms) for (const spread of [false, true]) {
+        const cells = sample(binary, width, height, size, transform.map, spread);
+        if (!cells) continue;
+        const result = decodeMatrix(cells, size);
+        if (result) {
+          result.location = {topLeftCorner: transform.map(0, 0), topRightCorner: transform.map(size, 0), bottomLeftCorner: transform.map(0, size), bottomRightCorner: transform.map(size, size), topLeftFinderPattern: triple.tl, topRightFinderPattern: triple.tr, bottomLeftFinderPattern: triple.bl, bottomRightAlignmentPattern: transform.alignment};
+          return result;
+        }
+      }
+    }
+    return null;
+  }
+
+  function decode(rgba, width, height, options = {}) {
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 21 || height < 21 || width > 8192 || height > 8192 || width * height > 16777216 || !rgba || rgba.length !== width * height * 4) return null;
+    const {gray, threshold} = grayscale(rgba, width, height);
+    const mode = options.inversionAttempts || 'attemptBoth';
+    const inversions = mode === 'onlyInvert' ? [true] : mode === 'invertFirst' ? [true, false] : mode === 'dontInvert' ? [false] : [false, true];
+    for (const adaptive of [false, true]) {
+      const binary = thresholdImage(gray, width, height, threshold, adaptive);
+      for (const invert of inversions) {
+        const pixels = invert ? binary.map(value => 1 - value) : binary;
+        const result = locateAndDecode(pixels, width, height);
+        if (result) return result;
+      }
+    }
+    return null;
+  }
+
+  const api = {decode, decodeMatrix};
+  root.QRCodec = Object.assign(root.QRCodec || {}, api);
+})(typeof globalThis === 'object' ? globalThis : this);
+</script>
+  <script>(function (root) {
+  'use strict';
+
+  const MAX_FILE_BYTES = 256 * 1024 * 1024;
+  const MAX_WIRE_BYTES = MAX_FILE_BYTES + 2048;
+  const MAX_METADATA_BYTES = 1024;
+  const PBKDF2_ITERATIONS = 600000;
+  const DEFAULT_CHUNK_BYTES = 240;
+  const MIN_CHUNK_BYTES = 120;
+  const MAX_CHUNK_BYTES = 2300;
+  const MAX_TEXT_CHUNK_BYTES = 720;
+  const MAX_CHUNKS = Math.ceil(MAX_WIRE_BYTES / MIN_CHUNK_BYTES);
+  const MAX_FRAME_CHARS = 2048;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const ID_PATTERN = /^[0-9a-f]{24}$/;
+  const HASH_PATTERN = /^[0-9a-f]{64}$/;
+  const CRC_PATTERN = /^[0-9a-f]{8}$/;
+  const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+  const META_KEYS = ['v', 'id', 'name', 'size', 'wireSize', 'chunkSize', 'total', 'encoding', 'sha256', 'mime'];
+  const ENCRYPTED_META_KEYS = ['v', 'id', 'wireSize', 'chunkSize', 'total', 'encryption'];
+  const ENCRYPTION_KEYS = ['algorithm', 'kdf', 'iterations', 'salt', 'iv'];
+  const PRIVATE_META_KEYS = ['v', 'name', 'size', 'encoding', 'sha256', 'mime'];
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    crcTable[n] = c >>> 0;
+  }
+
+  function crcValue(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function crc32(bytes) { return crcValue(bytes).toString(16).padStart(8, '0'); }
+
+  function toBase64(bytes) {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  }
+
+  function fromBase64(text) {
+    if (typeof text !== 'string' || text.length > MAX_FRAME_CHARS || !BASE64_PATTERN.test(text)) {
+      throw new Error('Invalid frame encoding.');
+    }
+    const binary = atob(text);
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    if (toBase64(bytes) !== text) throw new Error('Noncanonical frame encoding.');
+    return bytes;
+  }
+
+  function sanitizeName(value) {
+    let name = String(value || 'file.bin').normalize('NFC')
+      .replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g, '')
+      .replace(/[\\/:*?"<>|]/g, '_').trim().replace(/[. ]+$/g, '');
+    if (!name || name === '.' || name === '..') name = 'file.bin';
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = '_' + name;
+    let result = '';
+    let length = 0;
+    for (const char of name) {
+      const bytes = encoder.encode(char).length;
+      if (length + bytes > 180) break;
+      result += char;
+      length += bytes;
+    }
+    return result.replace(/[. ]+$/g, '') || 'file.bin';
+  }
+
+  function normalizeMime(value) {
+    const mime = String(value || '').toLowerCase();
+    return mime.length <= 120 && /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(mime)
+      ? mime : 'application/octet-stream';
+  }
+
+  function checkInteger(value, min, max, label) {
+    if (!Number.isSafeInteger(value) || value < min || value > max) throw new Error('Invalid ' + label + '.');
+  }
+
+  function checkKeys(value, keys, label) {
+    if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== keys.length ||
+        keys.some(key => !Object.hasOwn(value, key))) throw new Error('Invalid ' + label + '.');
+  }
+
+  function namedError(name, message) {
+    const error = new Error(message);
+    error.name = name;
+    return error;
+  }
+
+  function validatePassphrase(passphrase) {
+    if (passphrase === undefined || passphrase === null || passphrase === '') {
+      throw namedError('PassphraseRequiredError', 'Enter the transfer passphrase to continue.');
+    }
+    if (typeof passphrase !== 'string' || passphrase.length < 12 || passphrase.length > 2048 ||
+        !passphrase.trim() || Array.from(passphrase).length < 12 || Array.from(passphrase).length > 1024) {
+      throw namedError('InvalidPassphraseError', 'Use a passphrase between 12 and 1,024 characters.');
+    }
+    for (let index = 0; index < passphrase.length; index++) {
+      const code = passphrase.charCodeAt(index);
+      if (code >= 0xd800 && code <= 0xdbff) {
+        const next = passphrase.charCodeAt(++index);
+        if (!(next >= 0xdc00 && next <= 0xdfff)) throw namedError('InvalidPassphraseError', 'The passphrase contains invalid text.');
+      } else if (code >= 0xdc00 && code <= 0xdfff) {
+        throw namedError('InvalidPassphraseError', 'The passphrase contains invalid text.');
+      }
+    }
+    return passphrase;
+  }
+
+  function randomBytes(length) {
+    if (!root.crypto || typeof root.crypto.getRandomValues !== 'function') throw new Error('Secure randomness is unavailable in this browser.');
+    return root.crypto.getRandomValues(new Uint8Array(length));
+  }
+
+  function generatePassphrase() {
+    return toBase64(randomBytes(24)).replace(/\+/g, '-').replace(/\//g, '_');
+  }
+
+  function validateFileDetails(value, payloadSize) {
+    if (typeof value.name !== 'string' || !value.name || encoder.encode(value.name).length > 180) {
+      throw new Error('Invalid file name.');
+    }
+    checkInteger(value.size, 0, MAX_FILE_BYTES, 'file size');
+    checkInteger(payloadSize, 0, MAX_FILE_BYTES, 'payload size');
+    if (value.encoding !== 'raw' && value.encoding !== 'gzip') throw new Error('Unknown file encoding.');
+    if (value.encoding === 'raw' && value.size !== payloadSize) throw new Error('Inconsistent raw file size.');
+    if (value.encoding === 'gzip' && (payloadSize === 0 || value.size === 0 || payloadSize >= value.size)) {
+      throw new Error('Inconsistent compressed file size.');
+    }
+    if (typeof value.sha256 !== 'string' || !HASH_PATTERN.test(value.sha256)) throw new Error('Invalid file hash.');
+    if (typeof value.mime !== 'string' || normalizeMime(value.mime) !== value.mime) throw new Error('Invalid file type.');
+  }
+
+  function validateManifest(value, maxChunkBytes = MAX_CHUNK_BYTES) {
+    const encrypted = value?.v === 2;
+    checkKeys(value, encrypted ? ENCRYPTED_META_KEYS : META_KEYS, 'transfer metadata');
+    if ((value.v !== 1 && value.v !== 2) || typeof value.id !== 'string' || !ID_PATTERN.test(value.id)) {
+      throw new Error('Unsupported transfer metadata.');
+    }
+    checkInteger(value.wireSize, encrypted ? 21 : 0, encrypted ? MAX_WIRE_BYTES : MAX_FILE_BYTES, 'transfer size');
+    checkInteger(value.chunkSize, MIN_CHUNK_BYTES, maxChunkBytes, 'chunk size');
+    checkInteger(value.total, 1, MAX_CHUNKS, 'chunk count');
+    if (value.total !== Math.max(1, Math.ceil(value.wireSize / value.chunkSize))) {
+      throw new Error('Chunk count does not match transfer size.');
+    }
+    if (encrypted) {
+      const details = value.encryption;
+      checkKeys(details, ENCRYPTION_KEYS, 'encryption parameters');
+      if (details.algorithm !== 'AES-256-GCM' || details.kdf !== 'PBKDF2-SHA256' || details.iterations !== PBKDF2_ITERATIONS) {
+        throw new Error('Unsupported encryption parameters.');
+      }
+      if (fromBase64(details.salt).length !== 16 || fromBase64(details.iv).length !== 12) {
+        throw new Error('Invalid encryption salt or nonce.');
+      }
+      return Object.freeze({
+        v: 2, id: value.id, wireSize: value.wireSize, chunkSize: value.chunkSize, total: value.total,
+        encryption: Object.freeze({
+          algorithm: details.algorithm, kdf: details.kdf, iterations: PBKDF2_ITERATIONS,
+          salt: details.salt, iv: details.iv
+        })
+      });
+    }
+    validateFileDetails(value, value.wireSize);
+    return Object.freeze({
+      v: 1, id: value.id, name: sanitizeName(value.name), size: value.size,
+      wireSize: value.wireSize, chunkSize: value.chunkSize, total: value.total,
+      encoding: value.encoding, sha256: value.sha256, mime: value.mime
+    });
+  }
+
+  function expectedChunkSize(manifest, index) {
+    return index < manifest.total - 1 ? manifest.chunkSize : manifest.wireSize - index * manifest.chunkSize;
+  }
+
+  function readManifest(bytes, id, maxChunkBytes = MAX_CHUNK_BYTES) {
+    if (bytes.length > MAX_METADATA_BYTES) throw new Error('Transfer metadata is too large.');
+    let value;
+    try { value = JSON.parse(decoder.decode(bytes)); } catch (_) { throw new Error('Unreadable transfer metadata.'); }
+    const manifest = validateManifest(value, maxChunkBytes);
+    if (manifest.id !== id) throw new Error('Transfer ID does not match metadata.');
+    return { kind: 'manifest', id, manifest };
+  }
+
+  function checkChunk(bytes, index, total, maxChunkBytes = MAX_CHUNK_BYTES) {
+    checkInteger(total, 1, MAX_CHUNKS, 'chunk count');
+    checkInteger(index, 0, total - 1, 'chunk index');
+    if (bytes.length > maxChunkBytes || (index < total - 1 && bytes.length < MIN_CHUNK_BYTES) ||
+        (bytes.length === 0 && (total !== 1 || index !== 0))) throw new Error('Invalid chunk length.');
+  }
+
+  function parseBinary(bytes) {
+    const type = bytes[4], headerSize = type === 0 ? 17 : 25;
+    if (type !== 0 && type !== 1) throw new Error('Unrecognized QR Transfer frame.');
+    if (bytes.length < headerSize + 4 || bytes.length > headerSize + 4 + (type === 0 ? MAX_METADATA_BYTES : MAX_CHUNK_BYTES)) {
+      throw new Error('Invalid binary frame length.');
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const end = bytes.length - 4;
+    if (crcValue(bytes.subarray(0, end)) !== view.getUint32(end, false)) {
+      throw new Error('Frame checksum failed. Scan the frame again.');
+    }
+    const id = Array.from(bytes.subarray(5, 17), byte => byte.toString(16).padStart(2, '0')).join('');
+    const payload = bytes.subarray(headerSize, end);
+    if (type === 0) return readManifest(payload, id);
+    const index = view.getUint32(17, false), total = view.getUint32(21, false);
+    checkChunk(payload, index, total);
+    return { kind: 'data', id, index, total, bytes: payload.slice() };
+  }
+
+  function parseFrame(text) {
+    if (ArrayBuffer.isView(text) && text.BYTES_PER_ELEMENT === 1) {
+      const bytes = new Uint8Array(text.buffer, text.byteOffset, text.byteLength);
+      if (bytes.length < 4 || bytes[0] !== 81 || bytes[1] !== 82 || bytes[2] !== 84) return null;
+      if (bytes[3] === 50) return parseBinary(bytes);
+      if (bytes[3] !== 49 || bytes[4] !== 124) return null;
+      if (bytes.length > MAX_FRAME_CHARS) throw new Error('QR frame is too large.');
+      try { text = decoder.decode(bytes); } catch (_) { throw new Error('Invalid text frame encoding.'); }
+    }
+    if (typeof text !== 'string' || !text.startsWith('QRT1|')) return null;
+    if (text.length > MAX_FRAME_CHARS) throw new Error('QR frame is too large.');
+    const parts = text.split('|');
+    if (parts[1] === 'M' && parts.length === 5) {
+      const [, , id, checksum, payload] = parts;
+      if (!ID_PATTERN.test(id) || !CRC_PATTERN.test(checksum)) throw new Error('Invalid metadata header.');
+      if (crc32(encoder.encode('QRT1|M|' + id + '|' + payload)) !== checksum) {
+        throw new Error('Metadata checksum failed. Scan the frame again.');
+      }
+      return readManifest(fromBase64(payload), id, MAX_TEXT_CHUNK_BYTES);
+    }
+    if (parts[1] === 'D' && parts.length === 7) {
+      const [, , id, indexText, totalText, checksum, payload] = parts;
+      if (!ID_PATTERN.test(id) || !/^(0|[1-9][0-9]*)$/.test(indexText) ||
+          !/^[1-9][0-9]*$/.test(totalText) || !CRC_PATTERN.test(checksum)) throw new Error('Invalid chunk header.');
+      const index = Number(indexText);
+      const total = Number(totalText);
+      if (crc32(encoder.encode(['QRT1', 'D', id, indexText, totalText, payload].join('|'))) !== checksum) {
+        throw new Error('Chunk checksum failed. Scan the frame again.');
+      }
+      const bytes = fromBase64(payload);
+      checkChunk(bytes, index, total, MAX_TEXT_CHUNK_BYTES);
+      return { kind: 'data', id, index, total, bytes };
+    }
+    throw new Error('Unrecognized QR Transfer frame.');
+  }
+
+  async function sha256(bytes) {
+    if (!root.crypto || !root.crypto.subtle) {
+      throw new Error('SHA-256 is unavailable here. Open this page over HTTPS or localhost.');
+    }
+    const hash = await root.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function deriveEncryptionKey(passphrase, salt) {
+    validatePassphrase(passphrase);
+    if (!root.crypto || !root.crypto.subtle) {
+      throw new Error('Encryption is unavailable here. Open this page over HTTPS or localhost.');
+    }
+    const passwordBytes = encoder.encode(passphrase);
+    let material;
+    try {
+      material = await root.crypto.subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveKey']);
+    } finally {
+      passwordBytes.fill(0);
+    }
+    return root.crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+      material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptEnvelope(payload, details, id, chunkSize, passphrase) {
+    const header = encoder.encode(JSON.stringify(details));
+    if (header.length > MAX_METADATA_BYTES) throw new Error('Private file metadata is too large.');
+    const plaintext = new Uint8Array(4 + header.length + payload.length);
+    new DataView(plaintext.buffer).setUint32(0, header.length, false);
+    plaintext.set(header, 4);
+    plaintext.set(payload, 4 + header.length);
+    const salt = randomBytes(16);
+    const iv = randomBytes(12);
+    const wireSize = plaintext.length + 16;
+    const manifest = validateManifest({
+      v: 2, id, wireSize, chunkSize, total: Math.max(1, Math.ceil(wireSize / chunkSize)),
+      encryption: {
+        algorithm: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iterations: PBKDF2_ITERATIONS,
+        salt: toBase64(salt), iv: toBase64(iv)
+      }
+    });
+    try {
+      const key = await deriveEncryptionKey(passphrase, salt);
+      const wire = new Uint8Array(await root.crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv, tagLength: 128, additionalData: encoder.encode(JSON.stringify(manifest)) }, key, plaintext
+      ));
+      return { wire, manifest };
+    } finally {
+      plaintext.fill(0);
+    }
+  }
+
+  async function decryptEnvelope(wire, manifest, passphrase) {
+    const key = await deriveEncryptionKey(passphrase, fromBase64(manifest.encryption.salt));
+    let plaintext;
+    try {
+      plaintext = new Uint8Array(await root.crypto.subtle.decrypt(
+        {
+          name: 'AES-GCM', iv: fromBase64(manifest.encryption.iv), tagLength: 128,
+          additionalData: encoder.encode(JSON.stringify(manifest))
+        }, key, wire
+      ));
+    } catch (_) {
+      throw namedError('DecryptionError', 'Could not decrypt the transfer. Check the passphrase; the recording may be damaged or altered.');
+    }
+    if (plaintext.length < 5) throw new Error('Invalid encrypted file envelope.');
+    const headerSize = new DataView(plaintext.buffer, plaintext.byteOffset, plaintext.byteLength).getUint32(0, false);
+    if (headerSize < 1 || headerSize > MAX_METADATA_BYTES || headerSize > plaintext.length - 4) {
+      throw new Error('Invalid encrypted file metadata size.');
+    }
+    let details;
+    try { details = JSON.parse(decoder.decode(plaintext.subarray(4, 4 + headerSize))); }
+    catch (_) { throw new Error('Unreadable encrypted file metadata.'); }
+    checkKeys(details, PRIVATE_META_KEYS, 'encrypted file metadata');
+    if (details.v !== 1) throw new Error('Unsupported encrypted file metadata.');
+    const payload = plaintext.subarray(4 + headerSize);
+    validateFileDetails(details, payload.length);
+    return {
+      payload,
+      manifest: Object.freeze({
+        ...manifest, name: sanitizeName(details.name), size: details.size, encoding: details.encoding,
+        sha256: details.sha256, mime: details.mime, encrypted: true
+      })
+    };
+  }
+
+  async function makeTransfer(file, options = {}) {
+    if (!file || typeof file.arrayBuffer !== 'function') throw new Error('Choose a file first.');
+    checkInteger(file.size, 0, MAX_FILE_BYTES, 'file size (maximum ' + MAX_FILE_BYTES / 1048576 + ' MiB)');
+    if (options.binary !== undefined && typeof options.binary !== 'boolean') throw new Error('Invalid binary transport option.');
+    const binary = options.binary === true;
+    const encrypted = Object.hasOwn(options, 'passphrase');
+    if (encrypted) validatePassphrase(options.passphrase);
+    const chunkSize = options.chunkSize === undefined ? DEFAULT_CHUNK_BYTES : options.chunkSize;
+    checkInteger(chunkSize, MIN_CHUNK_BYTES, binary ? MAX_CHUNK_BYTES : MAX_TEXT_CHUNK_BYTES, 'chunk size');
+    const original = new Uint8Array(await file.arrayBuffer());
+    if (original.length !== file.size) throw new Error('The file size changed while it was being read.');
+    const hash = await sha256(original);
+    let wire = original;
+    let encoding = 'raw';
+    if (options.compress !== false && typeof CompressionStream === 'function' && original.length > 0) {
+      const stream = new Blob([original]).stream().pipeThrough(new CompressionStream('gzip'));
+      const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+      if (compressed.length < original.length) { wire = compressed; encoding = 'gzip'; }
+    }
+    const identifier = randomBytes(12);
+    const id = Array.from(identifier, byte => byte.toString(16).padStart(2, '0')).join('');
+    let manifest;
+    if (encrypted) {
+      const protectedTransfer = await encryptEnvelope(wire, {
+        v: 1, name: sanitizeName(file.name), size: original.length, encoding, sha256: hash, mime: normalizeMime(file.type)
+      }, id, chunkSize, options.passphrase);
+      wire = protectedTransfer.wire;
+      manifest = protectedTransfer.manifest;
+    } else {
+      manifest = validateManifest({
+        v: 1, id, name: sanitizeName(file.name), size: original.length, wireSize: wire.length,
+        chunkSize, total: Math.max(1, Math.ceil(wire.length / chunkSize)), encoding, sha256: hash, mime: normalizeMime(file.type)
+      });
+    }
+    const total = manifest.total;
+    const chunks = Array.from({ length: total }, (_, index) => wire.subarray(index * chunkSize, (index + 1) * chunkSize));
+    function binaryFrame(type, payload, index) {
+      const headerSize = type === 0 ? 17 : 25;
+      const frame = new Uint8Array(headerSize + payload.length + 4);
+      const view = new DataView(frame.buffer);
+      frame.set([81, 82, 84, 50, type]);
+      frame.set(identifier, 5);
+      if (type === 1) { view.setUint32(17, index, false); view.setUint32(21, total, false); }
+      frame.set(payload, headerSize);
+      view.setUint32(frame.length - 4, crcValue(frame.subarray(0, frame.length - 4)), false);
+      return frame;
+    }
+    const metadata = encoder.encode(JSON.stringify(manifest));
+    const metaPayload = binary ? null : toBase64(metadata);
+    const manifestFrame = binary ? binaryFrame(0, metadata) :
+      ['QRT1', 'M', id, crc32(encoder.encode('QRT1|M|' + id + '|' + metaPayload)), metaPayload].join('|');
+    function dataFrame(index) {
+      checkInteger(index, 0, total - 1, 'chunk index');
+      if (binary) return binaryFrame(1, chunks[index], index);
+      const payload = toBase64(chunks[index]);
+      const header = ['QRT1', 'D', id, index, total].join('|');
+      return header + '|' + crc32(encoder.encode(header + '|' + payload)) + '|' + payload;
+    }
+    const interval = binary ? 32 : 10;
+    const frameCount = total + Math.ceil(total / interval);
+    function frameAt(index) {
+      checkInteger(index, 0, frameCount - 1, 'frame index');
+      const position = index % (interval + 1);
+      return position === 0 ? manifestFrame : dataFrame(Math.floor(index / (interval + 1)) * interval + position - 1);
+    }
+    return { manifest, chunks, manifestFrame, dataFrame, frameAt, frameCount };
+  }
+
+  async function decompressBounded(wire, expectedSize) {
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error('This browser cannot decompress gzip. Disable compression on the generator and prepare the file again.');
+    }
+    const reader = new Blob([wire]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    const pieces = [];
+    let size = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.length;
+        if (size > expectedSize || size > MAX_FILE_BYTES) {
+          await reader.cancel();
+          throw new Error('Decompressed data exceeds the declared file size.');
+        }
+        pieces.push(value);
+      }
+    } finally { reader.releaseLock(); }
+    if (size !== expectedSize) throw new Error('Decompressed file size does not match metadata.');
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const piece of pieces) { bytes.set(piece, offset); offset += piece.length; }
+    return bytes;
+  }
+
+  class Receiver {
+    constructor() { this._epoch = 0; this.reset(); }
+    reset() {
+      this._epoch++;
+      this._id = null;
+      this._manifest = null;
+      this._total = 0;
+      this._bytesReceived = 0;
+      this._chunks = new Map();
+      this._missingScan = 0;
+      this._missingCache = [];
+    }
+    accept(text) {
+      const frame = parseFrame(text);
+      if (!frame) return { status: 'ignored', kind: null, id: null };
+      const { kind, id } = frame;
+      if (this._id && this._id !== id) return { status: 'other-transfer', kind, id };
+      if (kind === 'manifest') {
+        const m = frame.manifest;
+        if (this._total && m.total !== this._total) throw new Error('Conflicting chunk counts for this transfer.');
+        if (this._manifest) {
+          if (JSON.stringify(m) !== JSON.stringify(this._manifest)) throw new Error('Conflicting metadata for this transfer.');
+          return { status: 'duplicate', kind, id };
+        }
+        for (const [index, bytes] of this._chunks) {
+          if (bytes.length !== expectedChunkSize(m, index)) throw new Error('Received chunk length does not match metadata.');
+        }
+        this._id = id;
+        this._manifest = m;
+        this._total = m.total;
+        return { status: 'accepted', kind, id };
+      }
+      if (this._total && frame.total !== this._total) throw new Error('Conflicting chunk counts for this transfer.');
+      if (this._manifest && frame.bytes.length !== expectedChunkSize(this._manifest, frame.index)) {
+        throw new Error('Chunk length does not match metadata.');
+      }
+      const previous = this._chunks.get(frame.index);
+      if (previous) {
+        if (previous.length !== frame.bytes.length || previous.some((byte, index) => byte !== frame.bytes[index])) {
+          throw new Error('Conflicting content for an already received chunk.');
+        }
+        return { status: 'duplicate', kind, id };
+      }
+      const limit = this._manifest?.v === 1 ? MAX_FILE_BYTES : MAX_WIRE_BYTES;
+      if (this._bytesReceived + frame.bytes.length > limit) throw new Error('Transfer exceeds the allowed size limit.');
+      this._id = id;
+      this._total = frame.total;
+      this._chunks.set(frame.index, frame.bytes);
+      this._bytesReceived += frame.bytes.length;
+      const missingIndex = this._missingCache.indexOf(frame.index + 1);
+      if (missingIndex !== -1) this._missingCache.splice(missingIndex, 1);
+      return { status: 'accepted', kind, id };
+    }
+    snapshot() {
+      while (this._missingScan < this._total && this._missingCache.length < 100) {
+        if (!this._chunks.has(this._missingScan)) this._missingCache.push(this._missingScan + 1);
+        this._missingScan += 1;
+      }
+      return {
+        id: this._id, manifest: this._manifest, received: this._chunks.size, total: this._total,
+        bytesReceived: this._bytesReceived, complete: Boolean(this._manifest && this._chunks.size === this._total),
+        encrypted: this._manifest?.v === 2, missing: this._missingCache.slice()
+      };
+    }
+    async assemble({ passphrase } = {}) {
+      if (!this.snapshot().complete) throw new Error('The transfer is incomplete. Keep scanning the QR sequence.');
+      const epoch = this._epoch;
+      let manifest = this._manifest;
+      if (this._bytesReceived !== manifest.wireSize) throw new Error('Transfer size does not match metadata.');
+      const wire = new Uint8Array(manifest.wireSize);
+      for (let index = 0; index < manifest.total; index++) {
+        const chunk = this._chunks.get(index);
+        if (!chunk || chunk.length !== expectedChunkSize(manifest, index)) throw new Error('A required chunk is missing or invalid.');
+        wire.set(chunk, index * manifest.chunkSize);
+      }
+      let payload = wire;
+      if (manifest.v === 2) {
+        const decrypted = await decryptEnvelope(wire, manifest, passphrase);
+        if (epoch !== this._epoch) throw new Error('This transfer was reset before verification finished.');
+        manifest = decrypted.manifest;
+        payload = decrypted.payload;
+      }
+      const bytes = manifest.encoding === 'gzip' ? await decompressBounded(payload, manifest.size) : payload;
+      if (bytes.length !== manifest.size) throw new Error('File size does not match metadata.');
+      const actualHash = await sha256(bytes);
+      if (epoch !== this._epoch) throw new Error('This transfer was reset before verification finished.');
+      if (actualHash !== manifest.sha256) throw new Error('SHA-256 verification failed. Reset the reader and transfer the file again.');
+      return { bytes, manifest };
+    }
+  }
+
+  function formatBytes(value) {
+    if (!Number.isFinite(value) || value < 0) return '—';
+    if (value < 1024) return value + ' B';
+    if (value < 1048576) return (value / 1024).toFixed(value < 10240 ? 1 : 0) + ' KiB';
+    return (value / 1048576).toFixed(2) + ' MiB';
+  }
+
+  const api = Object.freeze({
+    MAX_FILE_BYTES, MAX_WIRE_BYTES, DEFAULT_CHUNK_BYTES, MIN_CHUNK_BYTES, MAX_CHUNK_BYTES, MAX_TEXT_CHUNK_BYTES, MAX_CHUNKS,
+    makeTransfer, parseFrame, Receiver, sha256, crc32, toBase64, fromBase64, sanitizeName, formatBytes,
+    validatePassphrase, generatePassphrase
+  });
+  root.QRTransfer = api;
+})(typeof globalThis === 'object' ? globalThis : window);
+</script>
+  <script>(function (root, factory) {
+  "use strict";
+  const api = factory();
+  root.QRVideo = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  function namedError(name, message) {
+    const error = new Error(message);
+    error.name = name;
+    return error;
+  }
+
+  function abortError() {
+    return namedError("AbortError", "Video scanning was cancelled.");
+  }
+
+  function throwIfAborted(signal) {
+    if (signal?.aborted) throw abortError();
+  }
+
+  function mediaError(video) {
+    const detail = video.error?.code === 3 ? "The browser could not decode this video." : "This video could not be opened by the browser.";
+    return namedError("MediaError", `${detail} Try an MP4 encoded with H.264 or a WebM recording that your browser can play.`);
+  }
+
+  function checkDuration(video) {
+    if (!Number.isFinite(video.duration) || video.duration <= 0) {
+      throw namedError("MediaError", "The video has no finite, positive duration. Re-export it as a seekable recording, then try again.");
+    }
+  }
+
+  function phaseOffsetForPass(passIndex, fps, duration) {
+    if (!Number.isSafeInteger(passIndex) || passIndex < 0) throw new RangeError("Pass index must be a non-negative integer.");
+    if (!Number.isFinite(fps) || fps < 1 || fps > 60) throw new RangeError("Sample rate must be between 1 and 60 per second.");
+    if (!Number.isFinite(duration) || duration <= 0) throw new RangeError("Video duration must be positive and finite.");
+    let index = passIndex;
+    let fraction = 0;
+    let weight = 0.5;
+    while (index > 0) {
+      fraction += (index % 2) * weight;
+      index = Math.floor(index / 2);
+      weight /= 2;
+    }
+    const span = Math.min(1 / fps, duration);
+    return Math.min(fraction * span, span * (1 - Number.EPSILON));
+  }
+
+  function createFrameDecoder(decode) {
+    let previous = null, packet = null, lastWidth = 0, lastHeight = 0;
+    const copy = value => typeof value === "string" ? value : ArrayBuffer.isView(value) && value.BYTES_PER_ELEMENT === 1 ? new Uint8Array(value) : null;
+    function clear() { previous = null; packet = null; }
+    return {
+      clear,
+      decode(pixels, width, height) {
+        const type = Object.prototype.toString.call(pixels);
+        const raster = ArrayBuffer.isView(pixels) && (type === "[object Uint8Array]" || type === "[object Uint8ClampedArray]") &&
+          Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0 && width <= 1280 && height <= 1280 && pixels.length === width * height * 4;
+        if (raster && previous && width === lastWidth && height === lastHeight) {
+          const aligned = pixels.byteOffset % 4 === 0;
+          const current = aligned ? new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 4) : pixels;
+          const saved = aligned ? new Uint32Array(previous.buffer) : previous;
+          let equal = true;
+          for (let n = 0; n < current.length; n++) if (current[n] !== saved[n]) { equal = false; break; }
+          if (equal) return copy(packet);
+        }
+        clear();
+        const code = decode(pixels, width, height);
+        const value = copy(code?.binaryData ?? code?.data);
+        if (raster) {
+          previous = new Uint8Array(pixels);
+          packet = value; lastWidth = width; lastHeight = height;
+          return copy(packet);
+        }
+        return value;
+      }
+    };
+  }
+
+  function eventWait(video, { signal, timeoutMs, events, check, start, timeoutMessage }) {
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let timer = null;
+      const cleanup = () => {
+        if (timer !== null) clearTimeout(timer);
+        events.forEach((name) => video.removeEventListener(name, onEvent));
+        video.removeEventListener("error", onError);
+        signal?.removeEventListener("abort", onAbort);
+      };
+      const finish = (error, result) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) reject(error);
+        else resolve(result);
+      };
+      const onAbort = () => finish(abortError());
+      const onError = () => finish(mediaError(video));
+      const onEvent = (event) => {
+        if (settled) return;
+        try {
+          throwIfAborted(signal);
+          if (video.error) throw mediaError(video);
+          const result = check(event);
+          if (result) finish(null, result);
+        } catch (error) {
+          finish(error);
+        }
+      };
+      if (signal?.aborted) {
+        finish(abortError());
+        return;
+      }
+      events.forEach((name) => video.addEventListener(name, onEvent));
+      video.addEventListener("error", onError);
+      signal?.addEventListener("abort", onAbort, { once: true });
+      timer = setTimeout(() => finish(namedError("TimeoutError", timeoutMessage)), timeoutMs);
+      try {
+        if (start) start();
+        onEvent(null);
+      } catch (error) {
+        finish(error);
+      }
+    });
+  }
+
+  function waitForVideo(video, { signal, timeoutMs = 15000 } = {}) {
+    return eventWait(video, {
+      signal,
+      timeoutMs,
+      events: ["loadedmetadata", "loadeddata", "canplay", "durationchange", "seeked"],
+      timeoutMessage: "The first video frame did not become ready. Try a browser-readable MP4 or WebM recording.",
+      check: () => {
+        if (video.readyState >= 1) checkDuration(video);
+        if (video.readyState < 2 || video.seeking || !video.videoWidth || !video.videoHeight) return false;
+        return { duration: video.duration, width: video.videoWidth, height: video.videoHeight };
+      }
+    });
+  }
+
+  function seek(video, time, { signal, timeoutMs = 10000 } = {}) {
+    try {
+      throwIfAborted(signal);
+      checkDuration(video);
+      if (!Number.isFinite(time) || time < 0 || time >= video.duration) throw new RangeError("Sample time must be within the video duration.");
+      if (typeof video.pause === "function") video.pause();
+    } catch (error) {
+      return Promise.reject(error);
+    }
+    const sameTime = Math.abs(video.currentTime - time) < 0.0001;
+    let seekComplete = sameTime && !video.seeking;
+    return eventWait(video, {
+      signal,
+      timeoutMs,
+      events: ["seeked", "loadeddata", "canplay"],
+      timeoutMessage: `The video could not seek to ${time.toFixed(2)} seconds. Re-export the recording or try another browser-readable file.`,
+      start: () => {
+        if (!sameTime) video.currentTime = time;
+      },
+      check: (event) => {
+        if (event?.type === "seeked") seekComplete = true;
+        if (!seekComplete || video.seeking || video.readyState < 2) return false;
+        return { time, actualTime: video.currentTime };
+      }
+    });
+  }
+
+  class Scanner {
+    constructor({ video, fps = 12, phaseOffset = 0, onSample, onProgress = () => {}, timeoutMs = 10000 }) {
+      checkDuration(video);
+      if (!Number.isFinite(fps) || fps < 1 || fps > 60) throw new RangeError("Sample rate must be between 1 and 60 per second.");
+      if (!Number.isFinite(phaseOffset) || phaseOffset < 0 || phaseOffset >= Math.min(1 / fps, video.duration)) throw new RangeError("Sample phase must be within the first sample interval and video duration.");
+      if (typeof onSample !== "function") throw new TypeError("An onSample callback is required.");
+      this.video = video;
+      this.fps = fps;
+      this.phaseOffset = phaseOffset;
+      this.duration = video.duration;
+      this.total = Math.max(1, Math.ceil((this.duration - phaseOffset) * fps));
+      if (!Number.isSafeInteger(this.total)) throw new RangeError("Video duration is too large to sample.");
+      while (this.total > 1 && phaseOffset + (this.total - 1) / fps >= this.duration) this.total -= 1;
+      this.onSample = onSample;
+      this.onProgress = onProgress;
+      this.timeoutMs = timeoutMs;
+      this.nextIndex = 0;
+      this.running = false;
+    }
+
+    snapshot() {
+      return {
+        nextIndex: this.nextIndex,
+        total: this.total,
+        duration: this.duration,
+        fps: this.fps,
+        phaseOffset: this.phaseOffset,
+        time: this.nextIndex === 0 ? 0 : Math.min(this.duration, this.phaseOffset + this.nextIndex / this.fps),
+        percent: this.nextIndex / this.total * 100,
+        running: this.running
+      };
+    }
+
+    reset() {
+      if (this.running) throw new Error("Pause the video scan before resetting its position.");
+      this.nextIndex = 0;
+      return this.snapshot();
+    }
+
+    async run({ signal } = {}) {
+      if (this.running) throw new Error("This video scan is already running.");
+      throwIfAborted(signal);
+      this.running = true;
+      let status = "complete";
+      try {
+        this.onProgress(this.snapshot());
+        while (this.nextIndex < this.total) {
+          throwIfAborted(signal);
+          const index = this.nextIndex;
+          const time = this.phaseOffset + index / this.fps;
+          await seek(this.video, time, { signal, timeoutMs: this.timeoutMs });
+          throwIfAborted(signal);
+          const stop = await this.onSample(this.video, { index, total: this.total, time, duration: this.duration, fps: this.fps, phaseOffset: this.phaseOffset });
+          throwIfAborted(signal);
+          this.nextIndex = index + 1;
+          this.onProgress(this.snapshot());
+          if (stop) {
+            status = "stopped";
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+      } finally {
+        this.running = false;
+      }
+      return { status, ...this.snapshot() };
+    }
+  }
+
+  class RepeatingScanner {
+    constructor({ video, fps = 12, onSample, onProgress = () => {}, onPass = () => {}, timeoutMs = 10000 }) {
+      this.video = video;
+      this.fps = fps;
+      this.onSample = onSample;
+      this.onProgress = onProgress;
+      this.onPass = onPass;
+      this.timeoutMs = timeoutMs;
+      this.passIndex = 0;
+      this.passReported = false;
+      this.running = false;
+      this.scanner = this.createPass();
+    }
+
+    get nextIndex() { return this.scanner.nextIndex; }
+    get total() { return this.scanner.total; }
+    get duration() { return this.scanner.duration; }
+    get phaseOffset() { return this.scanner.phaseOffset; }
+
+    createPass() {
+      if (typeof this.onSample !== "function") throw new TypeError("An onSample callback is required.");
+      return new Scanner({
+        video: this.video,
+        fps: this.fps,
+        phaseOffset: phaseOffsetForPass(this.passIndex, this.fps, this.video.duration),
+        timeoutMs: this.timeoutMs,
+        onSample: (video, sample) => this.onSample(video, { ...sample, passIndex: this.passIndex, pass: this.passIndex + 1 }),
+        onProgress: (progress) => this.onProgress({ ...progress, passIndex: this.passIndex, pass: this.passIndex + 1, running: this.running })
+      });
+    }
+
+    snapshot() {
+      return { ...this.scanner.snapshot(), passIndex: this.passIndex, pass: this.passIndex + 1, running: this.running };
+    }
+
+    reset() {
+      if (this.running) throw new Error("Pause the video scan before resetting its passes.");
+      this.passIndex = 0;
+      this.passReported = false;
+      this.scanner = this.createPass();
+      return this.snapshot();
+    }
+
+    async run({ signal } = {}) {
+      if (this.running) throw new Error("This video scan is already running.");
+      throwIfAborted(signal);
+      this.running = true;
+      try {
+        for (;;) {
+          throwIfAborted(signal);
+          if (this.scanner.nextIndex >= this.scanner.total) {
+            if (!this.passReported) {
+              this.passReported = true;
+              this.onPass(this.snapshot());
+            }
+            throwIfAborted(signal);
+            this.passIndex += 1;
+            this.scanner = this.createPass();
+            this.passReported = false;
+            this.onProgress(this.snapshot());
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            continue;
+          }
+          const result = await this.scanner.run({ signal });
+          if (result.status === "stopped") break;
+        }
+      } finally {
+        this.running = false;
+      }
+      return { status: "stopped", ...this.snapshot() };
+    }
+  }
+
+  return { waitForVideo, seek, Scanner, RepeatingScanner, phaseOffsetForPass, createFrameDecoder, isAbortError: (error) => error?.name === "AbortError" };
+});
+</script>
+  <script>(() => {
+  "use strict";
+
+  const byId = (id) => document.getElementById(id);
+  const ui = Object.fromEntries([
+    "captureVideo", "captureEmpty", "captureEmptyTitle", "captureEmptyText", "sourceState",
+    "startCamera", "startScreen", "stopCapture", "cameraChoice", "cameraSelect", "sourceHelp",
+    "importImages", "imageFiles", "readerStatus", "transferState", "progressPercent", "chunkProgress",
+    "transferProgress", "progressFill", "receivedCount", "duplicateCount", "receivedBytes",
+    "fileName", "fileSize", "fileEncoding", "transferId", "expectedHash", "missingPanel",
+    "missingTitle", "missingFrames", "downloadFile", "resetReader", "integrityNote",
+    "chooseVideo", "videoFile", "recordedVideo", "videoDetails", "videoName", "videoMetadata",
+    "videoControls", "scanVideo", "pauseVideo", "rescanVideo", "videoScanLabel",
+    "videoTime", "videoProgress", "videoProgressFill", "videoScanNote", "videoPassSummary",
+    "passphrase", "showPassphrase", "unlockFile", "passphraseHelp"
+  ].map((id) => [id, byId(id)]));
+  const receiver = new QRTransfer.Receiver();
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const videoDecoder = QRVideo.createFrameDecoder((pixels, width, height) => QRCodec.decode(pixels, width, height, { inversionAttempts: "dontInvert" }));
+  const screenDecoder = QRVideo.createFrameDecoder((pixels, width, height) => QRCodec.decode(pixels, width, height, { inversionAttempts: "dontInvert" }));
+  const hasCamera = !!navigator.mediaDevices?.getUserMedia;
+  const hasScreenCapture = !!navigator.mediaDevices?.getDisplayMedia;
+  let capture = null;
+  let captureKind = null;
+  let captureEpoch = 0;
+  let sessionEpoch = 0;
+  let scanTimer = null;
+  let requestingCapture = false;
+  let importing = false;
+  let verifying = false;
+  let verified = false;
+  let verificationFailed = false;
+  let awaitingPassphrase = false;
+  let revealedManifest = null;
+  let duplicates = 0;
+  let downloadURL = null;
+  let downloadName = null;
+  let lastWarningAt = 0;
+  let videoEpoch = 0;
+  let videoURL = null;
+  let videoFile = null;
+  let videoState = "empty";
+  let videoScanner = null;
+  let videoLoadAbort = null;
+  let videoRunAbort = null;
+  let videoRunPromise = null;
+
+  function setStatus(message, tone = "") {
+    if (ui.readerStatus.textContent !== message) ui.readerStatus.textContent = message;
+    ui.readerStatus.dataset.tone = tone;
+  }
+
+  function controls() {
+    const locked = importing || verifying || verified || verificationFailed || awaitingPassphrase;
+    ui.startCamera.disabled = locked || requestingCapture || !hasCamera;
+    ui.startScreen.disabled = locked || requestingCapture || !hasScreenCapture;
+    ui.stopCapture.disabled = !capture && !requestingCapture;
+    ui.importImages.disabled = locked || requestingCapture;
+    ui.imageFiles.disabled = locked || requestingCapture;
+    ui.cameraSelect.disabled = locked || requestingCapture;
+    ui.downloadFile.disabled = !verified || !downloadURL;
+    const transfer = receiver.snapshot();
+    ui.passphrase.disabled = verifying || verified || verificationFailed;
+    ui.showPassphrase.disabled = ui.passphrase.disabled;
+    ui.unlockFile.disabled = !transfer.complete || !transfer.encrypted || importing || verifying || verified || verificationFailed || !ui.passphrase.value;
+    ui.unlockFile.textContent = verifying && transfer.encrypted ? "Unlocking…" : "Unlock file";
+    ui.chooseVideo.disabled = locked || requestingCapture;
+    ui.videoFile.disabled = locked || requestingCapture;
+    const videoBusy = videoState === "loading" || videoState === "scanning" || !!videoRunPromise;
+    const videoReady = !!videoFile && !!videoScanner && videoState !== "loading";
+    ui.scanVideo.disabled = locked || requestingCapture || videoBusy || !videoReady || videoScanner.nextIndex !== 0;
+    ui.pauseVideo.disabled = locked || requestingCapture || !videoReady || (videoState !== "scanning" && videoState !== "paused") || (videoState === "paused" && !!videoRunPromise);
+    ui.pauseVideo.textContent = videoState === "paused" ? "Resume" : "Pause";
+    ui.rescanVideo.disabled = locked || requestingCapture || videoBusy || !videoReady;
+  }
+
+  function renderPreview() {
+    const hasRecording = !!videoFile && videoState !== "empty" && videoState !== "loading" && !!videoScanner;
+    ui.captureVideo.classList.toggle("hidden", !capture);
+    ui.recordedVideo.classList.toggle("hidden", !!capture || !hasRecording);
+    ui.captureEmpty.classList.toggle("hidden", !!capture || hasRecording);
+    ui.videoDetails.classList.toggle("hidden", !videoFile);
+    ui.videoControls.classList.toggle("hidden", !videoFile || videoState === "loading");
+  }
+
+  function stopCapture(message = "") {
+    screenDecoder.clear();
+    captureEpoch += 1;
+    if (scanTimer !== null) clearTimeout(scanTimer);
+    scanTimer = null;
+    const previous = capture;
+    capture = null;
+    captureKind = null;
+    requestingCapture = false;
+    if (previous) previous.getTracks().forEach((track) => track.stop());
+    ui.captureVideo.pause();
+    ui.captureVideo.srcObject = null;
+    renderPreview();
+    ui.sourceState.textContent = "Stopped";
+    controls();
+    if (message) setStatus(message);
+  }
+
+  function formatTime(seconds) {
+    const value = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+    const minutes = Math.floor(value / 60);
+    const remainder = Math.floor(value % 60).toString().padStart(2, "0");
+    return `${minutes}:${remainder}`;
+  }
+
+  function updateVideoProgress(progress = null) {
+    const state = progress || videoScanner?.snapshot();
+    const percent = state ? Math.min(100, Math.floor(state.percent)) : 0;
+    ui.videoScanLabel.textContent = `Pass ${state?.pass || 1} · ${percent}% sampled · ${state?.fps || 12} samples/s`;
+    ui.videoTime.textContent = `${formatTime(state?.time || 0)} / ${formatTime(state?.duration || 0)}`;
+    ui.videoProgressFill.style.width = `${percent}%`;
+    ui.videoProgress.setAttribute("aria-valuenow", String(percent));
+    ui.videoProgress.setAttribute("aria-valuetext", `Pass ${state?.pass || 1}, ${percent} percent sampled, ${state?.fps || 12} samples per video second`);
+  }
+
+  function pauseRecording(message = "") {
+    if (videoRunAbort) videoRunAbort.abort();
+    if (videoState === "scanning") videoState = "paused";
+    ui.recordedVideo.pause();
+    controls();
+    if (message) {
+      ui.sourceState.textContent = "Video paused";
+      setStatus(message);
+    }
+  }
+
+  function disposeRecording() {
+    videoDecoder.clear();
+    videoEpoch += 1;
+    if (videoLoadAbort) videoLoadAbort.abort();
+    if (videoRunAbort) videoRunAbort.abort();
+    videoLoadAbort = null;
+    videoRunAbort = null;
+    videoRunPromise = null;
+    videoScanner = null;
+    videoState = "empty";
+    videoFile = null;
+    ui.recordedVideo.pause();
+    ui.recordedVideo.removeAttribute("src");
+    ui.recordedVideo.load();
+    if (videoURL) URL.revokeObjectURL(videoURL);
+    videoURL = null;
+    ui.videoFile.value = "";
+    ui.videoName.textContent = "";
+    ui.videoMetadata.textContent = "";
+    ui.videoPassSummary.textContent = "Automatic repeats are on. Pause at any time; collected chunks are retained.";
+    ui.videoPassSummary.dataset.tone = "";
+    updateVideoProgress();
+    renderPreview();
+    controls();
+  }
+
+  function cancelRecordingLoad() {
+    if (videoState === "loading") disposeRecording();
+  }
+
+  function createVideoScanner() {
+    const sourceToken = videoEpoch;
+    const sessionToken = sessionEpoch;
+    let previous = receiver.snapshot();
+    let decodeTime = 0, decodedSamples = 0;
+    const scanner = new QRVideo.RepeatingScanner({
+      video: ui.recordedVideo,
+      fps: 12,
+      onSample: (video) => {
+        if (sourceToken !== videoEpoch || sessionToken !== sessionEpoch || scanner !== videoScanner) return true;
+        const started = performance.now();
+        const code = decode(video, video.videoWidth, video.videoHeight, videoDecoder.decode);
+        decodeTime += performance.now() - started;
+        decodedSamples += 1;
+        if (sourceToken !== videoEpoch || sessionToken !== sessionEpoch) return true;
+        if (code) acceptDecoded(code);
+        return verifying || verified || verificationFailed || awaitingPassphrase;
+      },
+      onProgress: (progress) => {
+        if (sourceToken === videoEpoch && sessionToken === sessionEpoch && scanner === videoScanner) updateVideoProgress(progress);
+      },
+      onPass: (progress) => {
+        if (sourceToken !== videoEpoch || sessionToken !== sessionEpoch || scanner !== videoScanner || verifying || verified || verificationFailed || awaitingPassphrase) return;
+        const state = receiver.snapshot();
+        const added = Math.max(0, state.received - previous.received);
+        const addedDetails = !previous.manifest && !!state.manifest;
+        if (added || addedDetails) {
+          ui.videoPassSummary.textContent = `Pass ${progress.pass} added ${added} new ${added === 1 ? "chunk" : "chunks"}.${addedDetails ? " File details received." : ""} The next pass will try different sample times.`;
+          ui.videoPassSummary.dataset.tone = "";
+        } else {
+          ui.videoPassSummary.textContent = `Pass ${progress.pass} added no new chunks. Missing QR frames may be absent or unreadable in this recording. Scanning will repeat; you can pause or choose another video.`;
+          ui.videoPassSummary.dataset.tone = "warning";
+          setStatus("No new chunks in the last pass. Repeating with different sample times. Recovery still depends on what is readable in the recording; pause whenever needed.", "warning");
+        }
+        const average = decodedSamples ? decodeTime / decodedSamples : 0;
+        const nextRate = decodedSamples >= 3 && average > 125 ? 6 : decodedSamples >= 3 && average < 60 ? 12 : progress.fps;
+        scanner.fps = nextRate;
+        if (nextRate !== progress.fps) {
+          ui.videoPassSummary.textContent += ` Automatic sampling: ${nextRate} samples per video second on the next pass.`;
+        }
+        decodeTime = 0;
+        decodedSamples = 0;
+        previous = state;
+      }
+    });
+    return scanner;
+  }
+
+  async function chooseRecording(file) {
+    if (!file || importing || verifying || verified || verificationFailed || awaitingPassphrase) return;
+    stopCapture();
+    disposeRecording();
+    const sourceToken = videoEpoch;
+    const sessionToken = sessionEpoch;
+    const controller = new AbortController();
+    videoLoadAbort = controller;
+    videoFile = file;
+    videoState = "loading";
+    videoURL = URL.createObjectURL(file);
+    ui.videoName.textContent = file.name || "QR recording";
+    ui.videoMetadata.textContent = `${QRTransfer.formatBytes(file.size)} · opening recording…`;
+    ui.captureEmptyTitle.textContent = "Opening recording…";
+    ui.captureEmptyText.textContent = "The browser is reading the video from this device.";
+    ui.sourceState.textContent = "Opening video";
+    renderPreview();
+    controls();
+    setStatus("Opening the local video. Existing transfer chunks are retained.");
+    try {
+      ui.recordedVideo.muted = true;
+      ui.recordedVideo.src = videoURL;
+      const ready = QRVideo.waitForVideo(ui.recordedVideo, { signal: controller.signal });
+      ui.recordedVideo.load();
+      const metadata = await ready;
+      if (sourceToken !== videoEpoch || sessionToken !== sessionEpoch || controller.signal.aborted) return;
+      videoState = "ready";
+      videoScanner = createVideoScanner();
+      ui.videoMetadata.textContent = `${formatTime(metadata.duration)} · ${metadata.width} × ${metadata.height} · ${QRTransfer.formatBytes(file.size)}`;
+      ui.videoScanNote.textContent = "Automatic sampling adjusts the workload to the device. Repeat passes try different sample times until you pause or the file is complete.";
+      ui.sourceState.textContent = "Video ready";
+      updateVideoProgress();
+      renderPreview();
+      setStatus("Video ready. Choose Scan video to start automatic passes. Previously collected chunks are retained.");
+    } catch (error) {
+      if (sourceToken !== videoEpoch || sessionToken !== sessionEpoch || QRVideo.isAbortError(error)) return;
+      disposeRecording();
+      ui.captureEmptyTitle.textContent = "Choose another recording";
+      ui.captureEmptyText.textContent = "Use a seekable video that this browser can decode.";
+      ui.sourceState.textContent = "Video unavailable";
+      setStatus(`Could not open the recording. ${String(error?.message || "Try an MP4 encoded with H.264 or a browser-readable WebM file.").slice(0, 260)} Existing transfer chunks are retained.`, "error");
+    } finally {
+      if (sourceToken === videoEpoch && sessionToken === sessionEpoch) {
+        videoLoadAbort = null;
+        controls();
+      }
+    }
+  }
+
+  async function scanRecording(restart = false) {
+    if (!videoScanner || videoRunPromise || videoState === "loading" || importing || verifying || verified || verificationFailed || awaitingPassphrase) return;
+    stopCapture();
+    if (restart) {
+      videoScanner = createVideoScanner();
+      ui.videoPassSummary.textContent = "Restarting at pass 1. Previously collected transfer chunks are retained.";
+      ui.videoPassSummary.dataset.tone = "";
+      updateVideoProgress();
+    }
+    const scanner = videoScanner;
+    const sourceToken = videoEpoch;
+    const sessionToken = sessionEpoch;
+    const controller = new AbortController();
+    videoRunAbort = controller;
+    videoState = "scanning";
+    ui.sourceState.textContent = "Scanning video";
+    ui.videoScanNote.textContent = "Automatic sampling adjusts the workload to the device. Repeat passes try different sample times. Scanning stops when the file is complete or you pause.";
+    setStatus("Scanning the recording in automatic passes. You can pause and resume without losing collected chunks.");
+    controls();
+    const run = scanner.run({ signal: controller.signal });
+    videoRunPromise = run;
+    try {
+      await run;
+      if (sourceToken !== videoEpoch || sessionToken !== sessionEpoch || scanner !== videoScanner) return;
+      if (verifying || verified || verificationFailed || awaitingPassphrase) return;
+    } catch (error) {
+      if (sourceToken !== videoEpoch || sessionToken !== sessionEpoch || scanner !== videoScanner) return;
+      if (verifying || verified || verificationFailed || awaitingPassphrase || QRVideo.isAbortError(error)) return;
+      videoState = "error";
+      ui.sourceState.textContent = "Video scan stopped";
+      setStatus(`Video scanning stopped. ${String(error?.message || "This recording could not be decoded.").slice(0, 240)} Collected chunks are retained; scan again or choose another recording.`, "error");
+    } finally {
+      if (sourceToken === videoEpoch && sessionToken === sessionEpoch && scanner === videoScanner) {
+        videoRunPromise = null;
+        videoRunAbort = null;
+        if (videoState === "scanning") videoState = "paused";
+        controls();
+      }
+    }
+  }
+
+  function updateProgress() {
+    const state = receiver.snapshot();
+    const total = state.total || 0;
+    const percent = state.complete ? 100 : total ? Math.floor(state.received * 100 / total) : 0;
+    ui.progressPercent.textContent = `${percent}%`;
+    ui.progressFill.style.width = `${percent}%`;
+    ui.transferProgress.setAttribute("aria-valuenow", String(percent));
+    ui.chunkProgress.textContent = total ? `${state.received.toLocaleString()} / ${total.toLocaleString()} chunks` : `${state.received.toLocaleString()} chunks received`;
+    ui.receivedCount.textContent = state.received.toLocaleString();
+    ui.duplicateCount.textContent = duplicates.toLocaleString();
+    ui.receivedBytes.textContent = QRTransfer.formatBytes(state.bytesReceived);
+    ui.transferId.textContent = state.id || "—";
+    const manifest = revealedManifest || (state.encrypted ? null : state.manifest);
+    ui.fileName.textContent = manifest ? manifest.name : state.encrypted ? "Encrypted — unlock after receiving" : "Waiting for file details";
+    ui.fileSize.textContent = manifest ? QRTransfer.formatBytes(manifest.size) : state.encrypted ? "Encrypted" : "—";
+    ui.fileEncoding.textContent = state.encrypted ? (manifest ? `Encrypted · ${manifest.encoding === "gzip" ? "gzip compressed" : "uncompressed"}` : "AES-256-GCM") : manifest ? (manifest.encoding === "gzip" ? "Unencrypted · gzip" : "Unencrypted") : "—";
+    ui.expectedHash.textContent = manifest ? manifest.sha256 : state.encrypted ? "Encrypted — available after unlock" : "—";
+    ui.passphraseHelp.textContent = state.encrypted ? "Use the generator's exact passphrase. Wrong-key attempts keep all received chunks; you can retry without rescanning." : state.manifest ? "This transfer is unencrypted. No passphrase is needed." : "For encrypted transfers, enter the generator's passphrase before or after scanning. Unencrypted transfers need no passphrase.";
+
+    if (!verified && !verifying && !verificationFailed && !awaitingPassphrase) {
+      ui.transferState.textContent = state.id ? (state.manifest ? state.encrypted ? "Receiving encrypted file" : "Receiving unencrypted file" : "Receiving · waiting for file details") : "Waiting for a transfer";
+    }
+    ui.missingPanel.classList.toggle("hidden", !state.id || state.complete);
+    if (state.id && !state.complete) {
+      const missing = state.missing || [];
+      const remaining = Math.max(0, total - state.received);
+      const detailsMissing = !state.manifest;
+      ui.missingTitle.textContent = remaining ? `${remaining.toLocaleString()} ${remaining === 1 ? "chunk" : "chunks"} missing` : "All data chunks received";
+      const numbers = missing.length ? `Missing chunk numbers: ${missing.join(", ")}${remaining > missing.length ? ` … and ${(remaining - missing.length).toLocaleString()} more` : ""}.` : "";
+      ui.missingFrames.textContent = [numbers, detailsMissing ? "File details frame also missing." : ""].filter(Boolean).join(" ") || "Waiting for the remaining frames.";
+    }
+    return state;
+  }
+
+  function cameraError(error, kind) {
+    const name = error?.name;
+    if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+      return kind === "screen" ? "Screen capture was cancelled or blocked. Choose Scan screen to try again, or use a camera or QR images." : "Camera access was blocked by the browser or embedding page. Open this reader directly, allow camera access in the browser's site settings, then choose Start camera.";
+    }
+    if (name === "NotFoundError" || name === "DevicesNotFoundError") return "No camera was found. Connect a camera, or import a QR video or images.";
+    if (name === "NotReadableError" || name === "TrackStartError") return "The capture source is busy or unavailable. Close other apps using it, then try again.";
+    if (name === "OverconstrainedError") return "The selected camera is unavailable. Choose a different camera and try again.";
+    if (name === "SecurityError" || !window.isSecureContext) return "Camera and screen capture need HTTPS or localhost. An embedded page also needs the appropriate iframe permissions.";
+    return `Could not start ${kind === "screen" ? "screen capture" : "the camera"}. ${String(error?.message || "Try another source.").slice(0, 180)}`;
+  }
+
+  async function listCameras(token, activeStream) {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter((device) => device.kind === "videoinput");
+      if (token !== captureEpoch || capture !== activeStream) return;
+      const selected = activeStream.getVideoTracks()[0]?.getSettings?.().deviceId;
+      ui.cameraSelect.replaceChildren();
+      devices.forEach((device, index) => {
+        const option = document.createElement("option");
+        option.value = device.deviceId;
+        option.textContent = device.label || `Camera ${index + 1}`;
+        option.selected = device.deviceId === selected;
+        ui.cameraSelect.appendChild(option);
+      });
+      ui.cameraChoice.classList.toggle("hidden", devices.length < 2);
+    } catch (_) {
+      ui.cameraChoice.classList.add("hidden");
+    }
+  }
+
+  function decode(source, width, height, read = QRCodec.decode) {
+    if (!width || !height) return null;
+    const detailLimit = receiver.snapshot().manifest?.chunkSize >= 768 ? 1920 : 1280;
+    const scale = Math.min(1, detailLimit / Math.max(width, height));
+    const targetWidth = Math.max(1, Math.round(width * scale));
+    const targetHeight = Math.max(1, Math.round(height * scale));
+    if (canvas.width !== targetWidth) canvas.width = targetWidth;
+    if (canvas.height !== targetHeight) canvas.height = targetHeight;
+    context.drawImage(source, 0, 0, targetWidth, targetHeight);
+    const pixels = context.getImageData(0, 0, targetWidth, targetHeight);
+    return read(pixels.data, targetWidth, targetHeight, { inversionAttempts: "dontInvert" });
+  }
+
+  function acceptDecoded(frame) {
+    if (verifying || verified || verificationFailed || awaitingPassphrase) return false;
+    try {
+      const result = receiver.accept(frame);
+      if (result.status === "ignored") return false;
+      if (result.status === "other-transfer") {
+        if (Date.now() - lastWarningAt > 2000) {
+          setStatus("Another transfer is visible. This reader keeps the current transfer. Use Reset reader to receive a different file.", "warning");
+          lastWarningAt = Date.now();
+        }
+        return false;
+      }
+      if (result.status === "duplicate") {
+        duplicates += 1;
+        ui.duplicateCount.textContent = duplicates.toLocaleString();
+        return true;
+      }
+      const state = updateProgress();
+      if (state.complete) {
+        void verifyTransfer();
+      } else {
+        setStatus(state.manifest ? (videoState === "scanning" ? "Receiving from recorded samples. Collected chunks are retained." : "Receiving. Missed chunks will be collected when the generator repeats.") : "Collecting chunks. Waiting for the repeated file details frame.");
+      }
+      return true;
+    } catch (error) {
+      if (Date.now() - lastWarningAt > 2000) {
+        setStatus(`Skipped an invalid QR frame. ${String(error?.message || "Keep the generator running.").slice(0, 180)}`, "warning");
+        lastWarningAt = Date.now();
+      }
+      return false;
+    }
+  }
+
+  function scan(token) {
+    if (token !== captureEpoch || !capture || verifying || verified || verificationFailed || awaitingPassphrase) return;
+    if (ui.captureVideo.readyState >= 2) {
+      try {
+        const screen = captureKind === "screen";
+        const code = decode(ui.captureVideo, ui.captureVideo.videoWidth, ui.captureVideo.videoHeight, screen ? screenDecoder.decode : QRCodec.decode);
+        if (code) acceptDecoded(screen ? code : code.binaryData ?? code.data);
+      } catch (error) {
+        stopCapture();
+        setStatus(`Capture could not be processed. ${String(error?.message || "Try another source.").slice(0, 180)}`, "error");
+        return;
+      }
+    }
+    if (token === captureEpoch && capture && !verifying && !verified && !verificationFailed && !awaitingPassphrase) {
+      scanTimer = setTimeout(() => scan(token), 100);
+    }
+  }
+
+  async function startCapture(kind, deviceId = "") {
+    if (importing || verifying || verified || verificationFailed || awaitingPassphrase || requestingCapture) return;
+    if ((kind === "camera" && !hasCamera) || (kind === "screen" && !hasScreenCapture)) {
+      setStatus(!window.isSecureContext ? "Camera and screen capture need HTTPS or localhost. Local video and QR image import are also available." : `${kind === "screen" ? "Screen capture" : "Camera access"} is unavailable in this browser. Import a local video or QR images instead.`, "error");
+      return;
+    }
+    cancelRecordingLoad();
+    pauseRecording();
+    stopCapture();
+    const token = captureEpoch;
+    requestingCapture = true;
+    controls();
+    setStatus(kind === "screen" ? "Select the generator tab or window in your browser's capture dialog." : "Waiting for camera permission…");
+    let newStream = null;
+    try {
+      newStream = kind === "screen"
+        ? await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 10, max: 15 } }, audio: false })
+        : await navigator.mediaDevices.getUserMedia({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } }), width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (token !== captureEpoch || verified || verifying || verificationFailed || awaitingPassphrase) {
+        newStream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      capture = newStream;
+      captureKind = kind;
+      ui.captureVideo.srcObject = newStream;
+      await ui.captureVideo.play();
+      if (token !== captureEpoch || capture !== newStream) {
+        newStream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      requestingCapture = false;
+      renderPreview();
+      ui.sourceState.textContent = kind === "screen" ? "Scanning screen" : "Scanning camera";
+      ui.cameraChoice.classList.add("hidden");
+      controls();
+      setStatus("Scanning. Keep the complete QR code and its white border visible.");
+      for (const track of newStream.getVideoTracks()) {
+        track.addEventListener("ended", () => {
+          if (capture === newStream) stopCapture("Capture ended. Collected chunks are retained; start a capture source to continue.");
+        }, { once: true });
+      }
+      if (kind === "camera") void listCameras(token, newStream);
+      scan(token);
+    } catch (error) {
+      if (newStream) newStream.getTracks().forEach((track) => track.stop());
+      if (token !== captureEpoch) return;
+      stopCapture();
+      setStatus(cameraError(error, kind), "error");
+    }
+  }
+
+  async function verifyTransfer() {
+    if (verifying || verified || verificationFailed || !receiver.snapshot().complete) return;
+    const encrypted = receiver.snapshot().encrypted;
+    const token = sessionEpoch;
+    awaitingPassphrase = encrypted;
+    pauseRecording();
+    stopCapture();
+    if (videoFile) videoState = "received";
+    if (encrypted && !ui.passphrase.value) {
+      ui.transferState.textContent = "Encrypted file received · passphrase required";
+      ui.sourceState.textContent = "Locked";
+      setStatus("All encrypted chunks received. Enter the generator's passphrase and select Unlock file. No rescanning is needed.");
+      controls();
+      return;
+    }
+    verifying = true;
+    ui.transferState.textContent = encrypted ? "Decrypting and verifying…" : "Unencrypted transfer · verifying SHA-256…";
+    ui.sourceState.textContent = "Verifying";
+    setStatus(encrypted ? "All encrypted chunks received. Checking the passphrase, authenticated encryption and file hash…" : "All chunks received. This transfer is unencrypted; checking its SHA-256…");
+    controls();
+    let secret = ui.passphrase.value;
+    try {
+      const result = await receiver.assemble({ passphrase: secret });
+      if (token !== sessionEpoch) return;
+      if (downloadURL) URL.revokeObjectURL(downloadURL);
+      downloadURL = URL.createObjectURL(new Blob([result.bytes], { type: "application/octet-stream" }));
+      downloadName = result.manifest.name;
+      revealedManifest = result.manifest;
+      verified = true;
+      awaitingPassphrase = false;
+      ui.passphrase.value = "";
+      ui.showPassphrase.checked = false;
+      ui.passphrase.type = "password";
+      if (videoFile) videoState = "complete";
+      ui.transferState.textContent = encrypted ? "Transfer complete · decrypted and verified" : "Unencrypted transfer · SHA-256 verified";
+      ui.sourceState.textContent = "Verified";
+      ui.captureEmptyTitle.textContent = "Transfer complete";
+      ui.captureEmptyText.textContent = "The reconstructed file passed its integrity check. Choose Download file to save it.";
+      ui.integrityNote.textContent = encrypted ? "Authenticated decryption and SHA-256 succeeded. Anyone who knows the shared passphrase can create a valid transfer; this does not identify a particular sender." : "This transfer was unencrypted. SHA-256 matches the transmitted checksum; it does not authenticate the sender.";
+      setStatus(encrypted ? "File decrypted and verified. Your file is ready to download." : "Unencrypted file: SHA-256 verified. Your file is ready to download.", "success");
+      updateProgress();
+    } catch (error) {
+      if (token !== sessionEpoch) return;
+      if (encrypted && ["PassphraseRequiredError", "InvalidPassphraseError", "DecryptionError"].includes(error?.name)) {
+        awaitingPassphrase = true;
+        ui.transferState.textContent = "Encrypted file received · unlock required";
+        ui.sourceState.textContent = "Locked";
+        setStatus(`${String(error?.message || "Could not unlock the file.").slice(0, 220)} All chunks are retained. Check the passphrase and select Unlock file to retry.`, "error");
+      } else {
+        verificationFailed = true;
+        ui.transferState.textContent = "Verification failed · download blocked";
+        ui.sourceState.textContent = "Failed";
+        setStatus(`Verification failed. Reset the reader and repeat the transfer. ${String(error?.message || "The file could not be verified.").slice(0, 180)}`, "error");
+      }
+    } finally {
+      secret = "";
+      if (token === sessionEpoch) {
+        verifying = false;
+        controls();
+      }
+    }
+  }
+
+  async function loadImage(file) {
+    if (file.size > 20 * 1024 * 1024) throw new Error("QR images must be 20 MiB or smaller.");
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    try {
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Image could not be decoded."));
+        image.src = url;
+      });
+      if (image.naturalWidth * image.naturalHeight > 40 * 1000 * 1000) throw new Error("QR image dimensions are too large.");
+      return { image, release: () => { image.src = ""; URL.revokeObjectURL(url); } };
+    } catch (error) {
+      image.src = "";
+      URL.revokeObjectURL(url);
+      throw error;
+    }
+  }
+
+  async function importFiles(files) {
+    if (!files.length || importing || verifying || verified || verificationFailed || awaitingPassphrase) return;
+    cancelRecordingLoad();
+    pauseRecording();
+    stopCapture();
+    const token = sessionEpoch;
+    importing = true;
+    controls();
+    let processed = 0;
+    let recognized = 0;
+    let unreadable = 0;
+    let lastImageError = "";
+    ui.sourceState.textContent = "Reading images";
+    setStatus(`Reading ${files.length.toLocaleString()} QR ${files.length === 1 ? "image" : "images"}…`);
+    try {
+      for (const file of files) {
+        if (token !== sessionEpoch || verifying || verified || verificationFailed || awaitingPassphrase) break;
+        let loaded = null;
+        try {
+          loaded = await loadImage(file);
+          if (token !== sessionEpoch) return;
+          const code = decode(loaded.image, loaded.image.naturalWidth, loaded.image.naturalHeight);
+          if (code && acceptDecoded(code.binaryData ?? code.data)) recognized += 1;
+        } catch (error) {
+          unreadable += 1;
+          lastImageError = String(error?.message || "Image could not be processed.").slice(0, 160);
+        } finally {
+          if (loaded) loaded.release();
+        }
+        processed += 1;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      if (token === sessionEpoch && !verifying && !verified && !verificationFailed && !awaitingPassphrase) {
+        const state = updateProgress();
+        const errorNote = unreadable ? ` ${unreadable} ${unreadable === 1 ? "image was" : "images were"} unreadable. ${lastImageError}` : "";
+        setStatus(recognized ? `Processed ${processed} images. ${state.received} data chunks collected so far; continue with more images or a capture source.${errorNote}` : `No supported PassTheQR frames were found in ${processed} images. Use frames from this generator and include the complete white border.${errorNote}`, recognized ? "" : "warning");
+        ui.sourceState.textContent = "Stopped";
+      }
+    } finally {
+      if (token === sessionEpoch) {
+        importing = false;
+        ui.imageFiles.value = "";
+        controls();
+      }
+    }
+  }
+
+  function reset() {
+    sessionEpoch += 1;
+    stopCapture();
+    disposeRecording();
+    receiver.reset();
+    importing = false;
+    verifying = false;
+    verified = false;
+    verificationFailed = false;
+    awaitingPassphrase = false;
+    revealedManifest = null;
+    ui.passphrase.value = "";
+    ui.showPassphrase.checked = false;
+    ui.passphrase.type = "password";
+    duplicates = 0;
+    lastWarningAt = 0;
+    if (downloadURL) URL.revokeObjectURL(downloadURL);
+    downloadURL = null;
+    downloadName = null;
+    ui.imageFiles.value = "";
+    ui.captureEmptyTitle.textContent = "Choose a QR recording";
+    ui.captureEmptyText.textContent = "Record one complete sequence with the white border visible. The reader repeats the video; missing or unreadable frames need another recording.";
+    ui.integrityNote.textContent = "All transfers require a matching file hash. Encrypted transfers also require authenticated decryption.";
+    updateProgress();
+    controls();
+    setStatus("Ready to receive. Choose a QR video, start a capture source or import QR images.");
+  }
+
+  ui.chooseVideo.addEventListener("click", () => ui.videoFile.click());
+  ui.videoFile.addEventListener("change", () => {
+    const file = ui.videoFile.files?.[0];
+    ui.videoFile.value = "";
+    if (file) void chooseRecording(file);
+  });
+  ui.scanVideo.addEventListener("click", () => void scanRecording());
+  ui.rescanVideo.addEventListener("click", () => void scanRecording(true));
+  ui.pauseVideo.addEventListener("click", () => {
+    if (videoState === "scanning") pauseRecording("Video scan paused. Resume to continue from this sampled position; collected chunks are retained.");
+    else if (videoState === "paused") void scanRecording();
+  });
+  ui.startCamera.addEventListener("click", () => void startCapture("camera", ui.cameraSelect.value));
+  ui.startScreen.addEventListener("click", () => void startCapture("screen"));
+  ui.stopCapture.addEventListener("click", () => stopCapture("Capture stopped. Collected chunks are retained; start a capture source to continue."));
+  ui.cameraSelect.addEventListener("change", () => {
+    if (captureKind === "camera") void startCapture("camera", ui.cameraSelect.value);
+  });
+  ui.importImages.addEventListener("click", () => ui.imageFiles.click());
+  ui.imageFiles.addEventListener("change", () => void importFiles(Array.from(ui.imageFiles.files || [])));
+  ui.resetReader.addEventListener("click", reset);
+  ui.unlockFile.addEventListener("click", () => void verifyTransfer());
+  ui.passphrase.addEventListener("input", controls);
+  ui.passphrase.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !ui.unlockFile.disabled) { event.preventDefault(); void verifyTransfer(); }
+  });
+  ui.showPassphrase.addEventListener("change", () => { ui.passphrase.type = ui.showPassphrase.checked ? "text" : "password"; });
+  ui.downloadFile.addEventListener("click", () => {
+    if (!verified || !downloadURL || !downloadName) return;
+    const link = document.createElement("a");
+    link.href = downloadURL;
+    link.download = downloadName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  });
+  if (document.body.classList?.contains("reader-mobile-page")) {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "hidden") return;
+      if (capture || requestingCapture) stopCapture("Camera paused while this page is in the background. Choose Start camera to continue; collected chunks are retained.");
+      if (videoState === "scanning") pauseRecording("Video scan paused while this page is in the background. Choose Resume to continue; collected chunks are retained.");
+    });
+  }
+  window.addEventListener("pagehide", reset);
+  if (!hasScreenCapture) {
+    ui.startScreen.title = "Screen capture is unavailable in this browser. Use a camera or QR images.";
+    ui.sourceHelp.textContent = "Use a camera or import saved QR images. This browser does not offer screen capture.";
+  }
+  if (!hasCamera) {
+    ui.startCamera.title = "Camera capture is unavailable in this browser context.";
+    setStatus("Camera capture is unavailable. You can still open a local recording or import QR images.", "warning");
+  }
+  controls();
+  updateProgress();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1970 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="PassTheQR generator. Encrypt a local file and transfer it through a QR sequence or a downloadable video.">
+  <title>PassTheQR | Generator</title>
+  <style>:root {
+  color-scheme: dark;
+  --bg: #121212;
+  --panel: #1e1e1e;
+  --panel-2: #2a2a2a;
+  --field: #181818;
+  --text: #ededed;
+  --muted: #b4b4b4;
+  --line: #454545;
+  --control-line: #757575;
+  --focus: #e5c796;
+  --accent: #dbdbdb;
+  --accent-text: #e4c89b;
+  --accent-soft: #383128;
+  --accent-line: #a88c63;
+  --good: #9dceaa;
+  --warning: #e4c083;
+  --danger: #eea098;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
+button, input, select { min-width: 0; max-width: 100%; font: inherit; line-height: 1.5; }
+button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
+button, select, input[type="checkbox"] { cursor: pointer; }
+a { color: var(--accent-text); text-underline-offset: 3px; }
+a:hover { color: var(--focus); }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 4px;
+}
+.shell { width: 100%; min-width: 0; max-width: 1240px; margin: 0 auto; padding: 24px 30px 18px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; min-height: 32px; margin-bottom: 24px; }
+.brand { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; gap: 12px; text-decoration: none; color: var(--text); font-weight: 650; font-size: 1.1rem; letter-spacing: -.02em; }
+.brand:hover { color: var(--text); }
+.page-heading { margin: 24px 0; }
+h1 { margin: 0 0 10px; font-size: clamp(1.8rem, 3.2vw, 2.55rem); font-weight: 650; line-height: 1.15; letter-spacing: -.035em; }
+h2 { margin: 0; font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; }
+p { margin-top: 0; }
+.lead { color: var(--muted); margin: 0; max-width: 780px; font-size: 1rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.workspace > *, .panel { min-width: 0; max-width: 100%; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 10px 35px #00000018; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; min-height: 32px; margin-bottom: 24px; }
+.topbar > *, .panel-header > *, .actions > *, .stats > * { min-width: 0; max-width: 100%; }
+.button { display: inline-flex; justify-content: center; align-items: center; min-width: 0; max-width: 100%; min-height: 44px; padding: 10px 16px; border: 1px solid var(--control-line); border-radius: 8px; font-weight: 600; line-height: 1.5; text-decoration: none; color: var(--text); background: var(--panel-2); font-size: .9rem; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.button:hover:not(:disabled) { color: var(--text); background: var(--line); border-color: var(--control-line); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.button.primary:hover:not(:disabled) { color: var(--bg); background: var(--text); border-color: var(--text); }
+.button.secondary { background: var(--panel-2); }
+.button:disabled, .button[aria-disabled="true"] { opacity: .43; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.action-grid > * { min-width: 0; width: 100%; }
+.action-grid .full-row { grid-column: 1 / -1; }
+.field-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+.section-gap { margin-top: 24px; }
+.check { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-size: .875rem; cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; }
+.field { min-width: 0; }
+.field > label { display: block; font-weight: 550; font-size: .875rem; margin-bottom: 8px; }
+.control { width: 100%; min-width: 0; max-width: 100%; background-color: var(--field); color: var(--text); border: 1px solid var(--control-line); border-radius: 8px; min-height: 44px; padding: 10px 12px; font-size: .875rem; line-height: 1.5; }
+select.control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23b4b4b4' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+input[type="checkbox"] { flex-shrink: 0; accent-color: var(--accent-line); }
+.hint { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.field .hint { margin-top: 8px; }
+p.hint { margin-top: 16px; margin-bottom: 0; }
+.status { min-width: 0; max-width: 100%; color: var(--muted); font-size: .9rem; margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--field); overflow-wrap: anywhere; }
+.status[data-tone="error"] { color: var(--danger); border-color: var(--danger); }
+.status[data-tone="warning"] { color: var(--warning); border-color: var(--warning); }
+.status[data-tone="success"] { color: var(--good); border-color: var(--good); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat-value { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.stat-label { color: var(--muted); font-size: .875rem; line-height: 1.5; margin-top: 4px; overflow-wrap: anywhere; }
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: .875rem; overflow-wrap: anywhere; word-break: break-all; }
+.hidden, [hidden] { display: none !important; }
+.footer { color: var(--muted); margin: 28px 0 4px; font-size: .875rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.file-summary { overflow-wrap: anywhere; }
+.empty-state { text-align: center; color: var(--muted); }
+@media (max-width: 960px) {
+  .shell { padding: 18px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .topbar { margin-bottom: 18px; }
+  .page-heading { margin: 24px 0; }
+  .panel { padding: 20px; }
+}
+@media (max-width: 360px) {
+  .action-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 440px) {
+  .shell { padding: 14px; }
+  .topbar { gap: 10px; }
+  .brand { font-size: 1rem; gap: 8px; }
+  .panel { padding: 16px; }
+  .stat-value { font-size: 1.1rem; }
+  .stats { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+  <style>
+    .generator-page .drop-zone { padding: 28px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; background: var(--bg); transition: border-color .15s, background .15s; }
+    .generator-page .drop-zone.is-dragging { border-color: var(--accent); background: var(--accent-soft); }
+    .generator-page .drop-title { display: block; margin-bottom: 8px; font-weight: 650; font-size: 1.05rem; }
+    .generator-page .drop-zone .actions { justify-content: center; margin-top: 16px; }
+    .generator-page .drop-zone .button { width: 100%; }
+    .generator-page .file-summary { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; }
+    .generator-page .filename { display: block; overflow-wrap: anywhere; margin-bottom: 5px; font-weight: 600; }
+    .generator-page .option-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 24px; }
+    .generator-page .check-field { display: flex; gap: 8px; align-items: start; margin: 24px 0; }
+    .generator-page .check-field input { margin-top: 5px; width: 17px; height: 17px; accent-color: var(--accent); }
+    .generator-page .check-field label { cursor: pointer; }
+    .generator-page .check-field .hint { display: block; margin-top: 4px; }
+    .generator-page #prepare-button { width: 100%; }
+    .generator-page .stream-state { font-size: .875rem; color: var(--muted); border: 1px solid var(--line); border-radius: 100px; padding: 5px 10px; white-space: normal; overflow-wrap: anywhere; }
+    .generator-page .stream-state[data-state="running"] { color: var(--accent); border-color: var(--accent-line); }
+    .generator-page .qr-display { background: var(--bg); padding: 20px; border: 1px solid var(--line); border-radius: 12px; }
+    .generator-page .qr-stage { background: #fff; color: #333; min-height: 14rem; display: grid; place-items: center; border-radius: 6px; overflow: hidden; }
+    .generator-page .qr-stage .empty-state { max-width: 260px; text-align: center; padding: 24px; color: #555; }
+    .generator-page .qr-stage .empty-state strong { color: #222; display: block; font-size: 1.1rem; margin-bottom: 10px; }
+    .generator-page #qr-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+    .generator-page #qr-canvas.hidden { display: none; }
+    .generator-page .frame-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 13px; font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .generator-page .playback { margin-top: 24px; }
+    .generator-page .secondary-actions { margin-top: 12px; }
+    .generator-page .stats { margin-top: 24px; }
+    .generator-page .loop-estimate { font-variant-numeric: tabular-nums; margin: 16px 0 0; }
+    .generator-page .integrity { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .generator-page .integrity summary { cursor: pointer; font-size: .9rem; color: var(--muted); }
+    .generator-page .integrity dl { margin: 14px 0 0; }
+    .generator-page .integrity dt { font-size: .875rem; color: var(--muted); margin-top: 12px; }
+    .generator-page .integrity dd { margin: 5px 0 0; overflow-wrap: anywhere; font-size: .875rem; }
+    .generator-page .qr-display:fullscreen { border: 0; border-radius: 0; width: 100%; height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
+    .generator-page .qr-display:fullscreen .qr-stage { min-height: 0; aspect-ratio: 1; width: min(calc(100vw - 48px), calc(100vh - 110px)); flex-shrink: 0; }
+    .generator-page .qr-display:fullscreen .frame-caption { width: min(calc(100vw - 48px), calc(100vh - 110px)); }
+    @media (max-width: 960px) { .generator-page .qr-stage { max-width: 620px; margin: auto; } }
+    @media (max-width: 520px) { .generator-page .option-grid { grid-template-columns: minmax(0,1fr); } }
+    @media (max-width: 420px) { .generator-page .qr-display { padding: 12px; } }
+  </style>
+</head>
+<body class="generator-page">
+  <div class="shell">
+    <header class="topbar">
+      <span class="brand">PassTheQR</span>
+    </header>
+    <main>
+      <div class="page-heading">
+        <h1>Generator</h1>
+        <p class="lead">Choose a file, then display the QR sequence or save it as a video.</p>
+      </div>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="file-title">
+          <div class="panel-header"><h2 id="file-title">Prepare your file</h2></div>
+          <div class="drop-zone" id="drop-zone">
+            <label class="drop-title" for="file-input">File</label>
+            <span class="hint">Drop a file here or choose one. Up to 256 MiB.</span>
+            <div class="actions">
+              <button class="button primary" type="button" id="choose-button">Choose file</button>
+            </div>
+            <input type="file" id="file-input" class="sr-only" tabindex="-1" aria-label="Choose the file to transfer">
+          </div>
+          <div class="file-summary hidden" id="file-summary">
+            <span class="filename" id="selected-name"></span>
+            <span class="hint" id="selected-size"></span>
+          </div>
+          <div class="field section-gap">
+            <label for="passphrase">Passphrase (optional)</label>
+            <input class="control" id="passphrase" type="password" minlength="12" maxlength="1024" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="passphrase-help">
+            <div class="field-actions"><button class="button secondary" type="button" id="generate-key">Generate key</button><label class="check"><input type="checkbox" id="show-key"> Show passphrase</label></div>
+            <p class="hint" id="passphrase-help">Leave blank for an unencrypted transfer. Anyone with the recording can read it. To encrypt, use a generated key or a passphrase of at least 12 characters.</p>
+          </div>
+          <div class="option-grid">
+            <div class="field">
+              <label for="chunk-size">Data per QR frame</label>
+              <select class="control" id="chunk-size" aria-describedby="chunk-help">
+                <option value="333" selected>333 bytes</option>
+                <option value="682">682 bytes</option>
+                <option value="968">968 bytes</option>
+                <option value="2300">2,300 bytes - dense</option>
+              </select>
+              <div class="hint" id="chunk-help">Higher density needs a clearer recording.</div>
+            </div>
+            <div class="field">
+              <label for="frame-rate">Playback speed</label>
+              <select class="control" id="frame-rate" aria-describedby="speed-help">
+                <option value="1">1 frame / second</option>
+                <option value="2">2 frames / second</option>
+                <option value="3" selected>3 frames / second</option>
+                <option value="5">5 frames / second</option>
+                <option value="8">8 frames / second</option>
+              </select>
+              <div class="hint" id="speed-help">Start slowly; increase after a good scan.</div>
+            </div>
+          </div>
+          <div class="check-field">
+            <input type="checkbox" id="compress" checked>
+            <label for="compress">Compress when it saves space<span class="hint">Uses gzip if this browser supports it.</span></label>
+          </div>
+          <button class="button primary" type="button" id="prepare-button" disabled>Generate QR sequence</button>
+          <p class="status" id="generator-status" role="status" aria-live="polite">Choose a file. A blank passphrase means no encryption.</p>
+          <div class="stats" aria-label="Transfer details">
+            <div><div class="stat-value" id="original-size">—</div><div class="stat-label">Original file</div></div>
+            <div><div class="stat-value" id="wire-size">—</div><div class="stat-label">Data to transfer</div></div>
+            <div><div class="stat-value" id="chunk-count">—</div><div class="stat-label">Data chunks</div></div>
+          </div>
+          <p class="hint loop-estimate" id="loop-estimate">Video exports one pass. The reader repeats it automatically until all chunks are collected.</p>
+          <details class="integrity hidden" id="integrity-details">
+            <summary>File integrity and transfer ID</summary>
+            <dl>
+              <dt>SHA-256 of original file</dt><dd class="mono" id="file-hash"></dd>
+              <dt>Transfer ID</dt><dd class="mono" id="transfer-id"></dd>
+              <dt>Encoding</dt><dd id="transfer-encoding"></dd>
+            </dl>
+          </details>
+        </section>
+        <section class="panel" aria-labelledby="output-title">
+          <div class="panel-header"><h2 id="output-title">QR sequence</h2><span class="stream-state" id="stream-state">No file</span></div>
+          <div class="qr-display" id="qr-display">
+            <div class="qr-stage">
+              <div class="empty-state" id="qr-placeholder"><strong>Ready for a file</strong>Your QR sequence will appear here after generation.</div>
+              <canvas id="qr-canvas" class="hidden" width="720" height="720" aria-label="Current QR transfer frame"></canvas>
+            </div>
+            <div class="frame-caption"><span id="frame-position">Frame — / —</span><span id="frame-kind">Waiting</span></div>
+          </div>
+          <div class="action-grid playback">
+            <button class="button primary full-row" type="button" id="play-button" disabled>Start sequence</button>
+            <button class="button secondary" type="button" id="previous-button" disabled aria-label="Previous QR frame">Previous</button>
+            <button class="button secondary" type="button" id="next-button" disabled aria-label="Next QR frame">Next</button>
+          </div>
+          <div class="action-grid secondary-actions">
+            <button class="button secondary" type="button" id="fullscreen-button" disabled>Fullscreen QR</button>
+            <button class="button secondary" type="button" id="save-frame-button" disabled>Save current PNG</button>
+          </div>
+          <div class="action-grid secondary-actions">
+            <button class="button secondary" type="button" id="save-video" disabled>Download video</button>
+            <button class="button secondary" type="button" id="cancel-video" disabled>Cancel export</button>
+          </div>
+          <p class="hint">Video export records one complete pass. Keep this tab visible until it finishes. For a live transfer, leave the sequence running until the reader verifies the file.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="footer">Files and keys stay in this browser. Closing or refreshing the page clears the current transfer.</footer>
+  </div>
+  <script>(function (root) {
+  'use strict';
+
+  const blockRows = [
+    [26,7,1,10,1,13,1,17,1],
+    [44,10,1,16,1,22,1,28,1],
+    [70,15,1,26,1,18,2,22,2],
+    [100,20,1,18,2,26,2,16,4],
+    [134,26,1,24,2,18,4,22,4],
+    [172,18,2,16,4,24,4,28,4],
+    [196,20,2,18,4,18,6,26,5],
+    [242,24,2,22,4,22,6,26,6],
+    [292,30,2,22,5,20,8,24,8],
+    [346,18,4,26,5,24,8,28,8],
+    [404,20,4,30,5,28,8,24,11],
+    [466,24,4,22,8,26,10,28,11],
+    [532,26,4,22,9,24,12,22,16],
+    [581,30,4,24,9,20,16,24,16],
+    [655,22,6,24,10,30,12,24,18],
+    [733,24,6,28,10,24,17,30,16],
+    [815,28,6,28,11,28,16,28,19],
+    [901,30,6,26,13,28,18,28,21],
+    [991,28,7,26,14,26,21,26,25],
+    [1085,28,8,26,16,30,20,28,25],
+    [1156,28,8,26,17,28,23,30,25],
+    [1258,28,9,28,17,30,23,24,34],
+    [1364,30,9,28,18,30,25,30,30],
+    [1474,30,10,28,20,30,27,30,32],
+    [1588,26,12,28,21,30,29,30,35],
+    [1706,28,12,28,23,28,34,30,37],
+    [1828,30,12,28,25,30,34,30,40],
+    [1921,30,13,28,26,30,35,30,42],
+    [2051,30,14,28,28,30,38,30,45],
+    [2185,30,15,28,29,30,40,30,48],
+    [2323,30,16,28,31,30,43,30,51],
+    [2465,30,17,28,33,30,45,30,54],
+    [2611,30,18,28,35,30,48,30,57],
+    [2761,30,19,28,37,30,51,30,60],
+    [2876,30,19,28,38,30,53,30,63],
+    [3034,30,20,28,40,30,56,30,66],
+    [3196,30,21,28,43,30,59,30,70],
+    [3362,30,22,28,45,30,62,30,74],
+    [3532,30,24,28,47,30,65,30,77],
+    [3706,30,25,28,49,30,68,30,81]
+  ];
+  const levelBits = Object.freeze({L: 1, M: 0, Q: 3, H: 2});
+  const powers = new Uint8Array(510);
+  const logarithms = new Uint8Array(256);
+  let fieldElement = 1;
+  for (let exponent = 0; exponent < 255; exponent++) {
+    powers[exponent] = fieldElement;
+    logarithms[fieldElement] = exponent;
+    fieldElement <<= 1;
+    if (fieldElement & 256) fieldElement ^= 0x11d;
+  }
+  for (let exponent = 255; exponent < powers.length; exponent++) powers[exponent] = powers[exponent - 255];
+
+  function gfMul(a, b) {
+    return a === 0 || b === 0 ? 0 : powers[logarithms[a] + logarithms[b]];
+  }
+  function gfDiv(a, b) {
+    if (b === 0) throw new RangeError('Division by zero in the code field.');
+    return a === 0 ? 0 : powers[(logarithms[a] - logarithms[b] + 255) % 255];
+  }
+  function gfPow(exponent) {
+    return powers[((exponent % 255) + 255) % 255];
+  }
+  function checkVersion(version) {
+    if (!Number.isInteger(version) || version < 1 || version > 40) throw new RangeError('QR version must be between 1 and 40.');
+  }
+  function spec(version, level) {
+    checkVersion(version);
+    const levelIndex = ['L', 'M', 'Q', 'H'].indexOf(level);
+    if (levelIndex < 0) throw new RangeError('Unknown QR error correction level.');
+    const row = blockRows[version - 1];
+    const ecc = row[1 + levelIndex * 2];
+    const count = row[2 + levelIndex * 2];
+    const data = row[0] - ecc * count;
+    const shortData = Math.floor(data / count);
+    const longCount = data % count;
+    const groups = [{count: count - longCount, data: shortData}];
+    if (longCount) groups.push({count: longCount, data: shortData + 1});
+    return {version, size: 17 + 4 * version, total: row[0], data, ecc, groups};
+  }
+  function alignment(version) {
+    checkVersion(version);
+    if (version === 1) return [];
+    const count = 2 + Math.floor(version / 7);
+    const step = version === 32 ? 26 : 2 * Math.ceil((2 * version + 2) / (count - 1));
+    const positions = [6];
+    for (let index = count - 2; index >= 0; index--) positions.push(4 * version + 10 - index * step);
+    return positions;
+  }
+  function bch(value, degree, polynomial) {
+    let remainder = value << degree;
+    for (let bit = 31 - Math.clz32(remainder); bit >= degree; bit--) {
+      if ((remainder >>> bit) & 1) remainder ^= polynomial << (bit - degree);
+    }
+    return (value << degree) | remainder;
+  }
+  function formatWord(level, mask) {
+    if (!Object.prototype.hasOwnProperty.call(levelBits, level)) throw new RangeError('Unknown QR error correction level.');
+    if (!Number.isInteger(mask) || mask < 0 || mask > 7) throw new RangeError('QR mask must be between 0 and 7.');
+    return bch((levelBits[level] << 3) | mask, 10, 0x537) ^ 0x5412;
+  }
+  function versionWord(version) {
+    checkVersion(version);
+    return bch(version, 12, 0x1f25);
+  }
+  function maskBit(mask, x, y) {
+    switch (mask) {
+      case 0: return (x + y) % 2 === 0;
+      case 1: return y % 2 === 0;
+      case 2: return x % 3 === 0;
+      case 3: return (x + y) % 3 === 0;
+      case 4: return (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0;
+      case 5: return (x * y) % 2 + (x * y) % 3 === 0;
+      case 6: return ((x * y) % 2 + (x * y) % 3) % 2 === 0;
+      case 7: return ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+      default: throw new RangeError('QR mask must be between 0 and 7.');
+    }
+  }
+  function formatCoordinates(size) {
+    const first = [], second = [];
+    for (let bit = 0; bit < 15; bit++) {
+      if (bit < 6) first.push(bit * size + 8);
+      else if (bit === 6) first.push(7 * size + 8);
+      else if (bit === 7) first.push(8 * size + 8);
+      else if (bit === 8) first.push(8 * size + 7);
+      else first.push(8 * size + 14 - bit);
+      second.push(bit < 8 ? 8 * size + size - 1 - bit : (size - 15 + bit) * size + 8);
+    }
+    return [first, second];
+  }
+  function writeFormat(grid, level, mask) {
+    const word = formatWord(level, mask);
+    for (const positions of formatCoordinates(grid.size)) {
+      for (let bit = 0; bit < 15; bit++) grid.cells[positions[bit]] = (word >>> bit) & 1;
+    }
+    grid.cells[(grid.size - 8) * grid.size + 8] = 1;
+  }
+  const layouts = new Map();
+  function makeGrid(version) {
+    checkVersion(version);
+    if (!layouts.has(version)) {
+      const size = 17 + version * 4;
+      const cells = new Uint8Array(size * size);
+      const reserved = new Uint8Array(cells.length);
+      function fixed(x, y, dark) {
+        if (x < 0 || y < 0 || x >= size || y >= size) return;
+        const at = y * size + x;
+        reserved[at] = 1;
+        cells[at] = dark ? 1 : 0;
+      }
+      for (const [left, top] of [[0, 0], [size - 7, 0], [0, size - 7]]) {
+        for (let y = -1; y <= 7; y++) for (let x = -1; x <= 7; x++) {
+          const inside = x >= 0 && x <= 6 && y >= 0 && y <= 6;
+          const dark = inside && (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4));
+          fixed(left + x, top + y, dark);
+        }
+      }
+      for (let coordinate = 8; coordinate < size - 8; coordinate++) {
+        fixed(6, coordinate, coordinate % 2 === 0);
+        fixed(coordinate, 6, coordinate % 2 === 0);
+      }
+      const centers = alignment(version);
+      const last = centers[centers.length - 1];
+      for (const y of centers) for (const x of centers) {
+        if ((x === 6 && (y === 6 || y === last)) || (x === last && y === 6)) continue;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+          const ring = Math.max(Math.abs(dx), Math.abs(dy));
+          fixed(x + dx, y + dy, ring !== 1);
+        }
+      }
+      for (const positions of formatCoordinates(size)) for (const at of positions) reserved[at] = 1;
+      fixed(8, size - 8, true);
+      if (version >= 7) {
+        const word = versionWord(version);
+        for (let bit = 0; bit < 18; bit++) {
+          const x = size - 11 + bit % 3, y = Math.floor(bit / 3);
+          fixed(x, y, (word >>> bit) & 1);
+          fixed(y, x, (word >>> bit) & 1);
+        }
+      }
+      const dataPositions = [];
+      let upwards = true;
+      for (let right = size - 1; right > 0; right -= 2) {
+        if (right === 6) right = 5;
+        for (let row = 0; row < size; row++) {
+          const y = upwards ? size - 1 - row : row;
+          for (const x of [right, right - 1]) if (!reserved[y * size + x]) dataPositions.push(y * size + x);
+        }
+        upwards = !upwards;
+      }
+      layouts.set(version, {size, cells, reserved, dataPositions});
+    }
+    const cached = layouts.get(version);
+    return {size: cached.size, cells: cached.cells.slice(), reserved: cached.reserved.slice(), dataPositions: cached.dataPositions.slice()};
+  }
+
+  const api = Object.freeze({spec, makeGrid, writeFormat, maskBit, formatWord, versionWord, alignment, gfMul, gfDiv, gfPow});
+  root.QRCore = api;
+})(typeof globalThis === 'object' ? globalThis : this);
+
+(function (root) {
+  'use strict';
+  const core = root.QRCore;
+  if (!core) throw new Error('QR core is unavailable.');
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  const generators = new Map();
+
+  function countWidth(mode, version) {
+    const group = version < 10 ? 0 : version < 27 ? 1 : 2;
+    return mode === 1 ? [10, 12, 14][group] : mode === 2 ? [9, 11, 13][group] : version < 10 ? 8 : 16;
+  }
+  function contentBits(segment) {
+    if (segment.mode === 1) return Math.floor(segment.count / 3) * 10 + [0, 4, 7][segment.count % 3];
+    if (segment.mode === 2) return Math.floor(segment.count / 2) * 11 + (segment.count % 2) * 6;
+    return segment.count * 8;
+  }
+  function chooseSpec(segment, options) {
+    const level = options.level === undefined ? 'M' : options.level;
+    const first = options.version === undefined ? 1 : options.version;
+    const last = options.version === undefined ? 40 : options.version;
+    for (let version = first; version <= last; version++) {
+      const info = core.spec(version, level);
+      const width = countWidth(segment.mode, version);
+      const required = 4 + width + contentBits(segment) + (segment.eci ? 12 : 0);
+      if (segment.count < 2 ** width && required <= info.data * 8) return info;
+    }
+    throw new RangeError('The content does not fit the selected QR size and error correction level.');
+  }
+  function pack(segment, info) {
+    const bytes = new Uint8Array(info.data);
+    let cursor = 0;
+    function put(value, width) {
+      if (cursor + width > bytes.length * 8) throw new RangeError('QR data exceeds its capacity.');
+      for (let bit = width - 1; bit >= 0; bit--, cursor++) bytes[cursor >>> 3] |= ((value >>> bit) & 1) << (7 - (cursor & 7));
+    }
+    if (segment.eci) {put(7, 4); put(segment.eci, 8);}
+    put(segment.mode, 4);
+    put(segment.count, countWidth(segment.mode, info.version));
+    if (segment.mode === 1) {
+      for (let i = 0; i < segment.count; i += 3) {
+        const count = Math.min(3, segment.count - i);
+        put(Number(segment.value.slice(i, i + count)), [0, 4, 7, 10][count]);
+      }
+    } else if (segment.mode === 2) {
+      for (let i = 0; i < segment.count; i += 2) {
+        const first = alphabet.indexOf(segment.value[i]);
+        const paired = i + 1 < segment.count;
+        put(paired ? first * 45 + alphabet.indexOf(segment.value[i + 1]) : first, paired ? 11 : 6);
+      }
+    } else {
+      for (const byte of segment.value) put(byte, 8);
+    }
+    put(0, Math.min(4, bytes.length * 8 - cursor));
+    if (cursor % 8) put(0, 8 - cursor % 8);
+    let padding = 0xec;
+    while (cursor < bytes.length * 8) {
+      put(padding, 8);
+      padding = padding === 0xec ? 0x11 : 0xec;
+    }
+    return bytes;
+  }
+  function parity(data, count) {
+    if (!generators.has(count)) {
+      let polynomial = Uint8Array.of(1);
+      for (let exponent = 0; exponent < count; exponent++) {
+        const next = new Uint8Array(polynomial.length + 1);
+        for (let index = 0; index < polynomial.length; index++) {
+          next[index] ^= polynomial[index];
+          next[index + 1] ^= core.gfMul(polynomial[index], core.gfPow(exponent));
+        }
+        polynomial = next;
+      }
+      generators.set(count, polynomial);
+    }
+    const polynomial = generators.get(count);
+    const dividend = new Uint8Array(data.length + count);
+    dividend.set(data);
+    for (let index = 0; index < data.length; index++) {
+      const factor = dividend[index];
+      if (!factor) continue;
+      for (let term = 0; term < polynomial.length; term++) dividend[index + term] ^= core.gfMul(polynomial[term], factor);
+    }
+    return dividend.slice(data.length);
+  }
+  function interleave(data, info) {
+    const blocks = [];
+    let input = 0, maximum = 0;
+    for (const group of info.groups) for (let n = 0; n < group.count; n++) {
+      const part = data.subarray(input, input + group.data);
+      blocks.push({data: part, parity: parity(part, info.ecc)});
+      input += group.data;
+      maximum = Math.max(maximum, group.data);
+    }
+    const output = new Uint8Array(info.total);
+    let at = 0;
+    for (let index = 0; index < maximum; index++) {
+      for (const block of blocks) if (index < block.data.length) output[at++] = block.data[index];
+    }
+    for (let index = 0; index < info.ecc; index++) for (const block of blocks) output[at++] = block.parity[index];
+    if (input !== data.length || at !== output.length) throw new Error('QR block layout is inconsistent.');
+    return output;
+  }
+  function penalty(modules, size) {
+    let score = 0, dark = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const value = modules[y * size + x];
+      dark += value;
+      if (x && y && value === modules[y * size + x - 1] && value === modules[(y - 1) * size + x] && value === modules[(y - 1) * size + x - 1]) score += 3;
+    }
+    for (let axis = 0; axis < 2; axis++) for (let fixed = 0; fixed < size; fixed++) {
+      let previous = -1, run = 0, window = 0;
+      for (let coordinate = -4; coordinate < size + 4; coordinate++) {
+        const inside = coordinate >= 0 && coordinate < size;
+        const value = inside ? modules[axis ? coordinate * size + fixed : fixed * size + coordinate] : 0;
+        if (inside) {
+          if (value === previous) run++;
+          else {if (run >= 5) score += run - 2; previous = value; run = 1;}
+          if (coordinate === size - 1 && run >= 5) score += run - 2;
+        }
+        window = ((window << 1) | value) & 0x7ff;
+        if (coordinate >= 6 && (window === 0x05d || window === 0x5d0)) score += 40;
+      }
+    }
+    score += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    return score;
+  }
+  function encode(segment, options) {
+    if (options === null || typeof options !== 'object') throw new TypeError('QR options must be an object.');
+    if (options.version !== undefined && (!Number.isInteger(options.version) || options.version < 1 || options.version > 40)) throw new RangeError('QR version must be between 1 and 40.');
+    if (options.mask !== undefined && (!Number.isInteger(options.mask) || options.mask < 0 || options.mask > 7)) throw new RangeError('QR mask must be between 0 and 7.');
+    const info = chooseSpec(segment, options);
+    const codewords = interleave(pack(segment, info), info);
+    const grid = core.makeGrid(info.version);
+    const fixed = grid.cells.slice();
+    let best = null, bestMask = 0, bestPenalty = Infinity;
+    const first = options.mask === undefined ? 0 : options.mask;
+    const last = options.mask === undefined ? 7 : options.mask;
+    for (let mask = first; mask <= last; mask++) {
+      grid.cells.set(fixed);
+      for (let index = 0; index < grid.dataPositions.length; index++) {
+        const at = grid.dataPositions[index];
+        const value = index < codewords.length * 8 ? (codewords[index >>> 3] >>> (7 - (index & 7))) & 1 : 0;
+        grid.cells[at] = value ^ (core.maskBit(mask, at % grid.size, Math.floor(at / grid.size)) ? 1 : 0);
+      }
+      core.writeFormat(grid, options.level === undefined ? 'M' : options.level, mask);
+      const cost = options.mask === undefined ? penalty(grid.cells, grid.size) : 0;
+      if (cost < bestPenalty) {bestPenalty = cost; best = grid.cells.slice(); bestMask = mask;}
+    }
+    return {
+      size: grid.size,
+      version: info.version,
+      level: options.level === undefined ? 'M' : options.level,
+      mask: bestMask,
+      modules: best,
+      getModule(x, y) {
+        return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < grid.size && y < grid.size ? best[y * grid.size + x] !== 0 : false;
+      }
+    };
+  }
+  function encodeBytes(bytes, options = {}) {
+    if (!(bytes instanceof Uint8Array) && Object.prototype.toString.call(bytes) !== '[object Uint8Array]') throw new TypeError('QR byte input must be a Uint8Array.');
+    return encode({mode: 4, count: bytes.length, value: bytes, eci: 0}, options);
+  }
+  function encodeText(text, options = {}) {
+    if (typeof text !== 'string') throw new TypeError('QR text input must be a string.');
+    if (/^[0-9]+$/.test(text)) return encode({mode: 1, count: text.length, value: text, eci: 0}, options);
+    if (/^[0-9A-Z $%*+\-./:]+$/.test(text)) return encode({mode: 2, count: text.length, value: text, eci: 0}, options);
+    const bytes = new TextEncoder().encode(text);
+    return encode({mode: 4, count: bytes.length, value: bytes, eci: /[^\x00-\x7f]/.test(text) ? 26 : 0}, options);
+  }
+
+  const api = {encodeText, encodeBytes};
+  root.QRCodec = Object.assign(root.QRCodec || {}, api);
+})(typeof globalThis === 'object' ? globalThis : this);
+</script>
+  <script>(function (root) {
+  'use strict';
+
+  const MAX_FILE_BYTES = 256 * 1024 * 1024;
+  const MAX_WIRE_BYTES = MAX_FILE_BYTES + 2048;
+  const MAX_METADATA_BYTES = 1024;
+  const PBKDF2_ITERATIONS = 600000;
+  const DEFAULT_CHUNK_BYTES = 240;
+  const MIN_CHUNK_BYTES = 120;
+  const MAX_CHUNK_BYTES = 2300;
+  const MAX_TEXT_CHUNK_BYTES = 720;
+  const MAX_CHUNKS = Math.ceil(MAX_WIRE_BYTES / MIN_CHUNK_BYTES);
+  const MAX_FRAME_CHARS = 2048;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const ID_PATTERN = /^[0-9a-f]{24}$/;
+  const HASH_PATTERN = /^[0-9a-f]{64}$/;
+  const CRC_PATTERN = /^[0-9a-f]{8}$/;
+  const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+  const META_KEYS = ['v', 'id', 'name', 'size', 'wireSize', 'chunkSize', 'total', 'encoding', 'sha256', 'mime'];
+  const ENCRYPTED_META_KEYS = ['v', 'id', 'wireSize', 'chunkSize', 'total', 'encryption'];
+  const ENCRYPTION_KEYS = ['algorithm', 'kdf', 'iterations', 'salt', 'iv'];
+  const PRIVATE_META_KEYS = ['v', 'name', 'size', 'encoding', 'sha256', 'mime'];
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    crcTable[n] = c >>> 0;
+  }
+
+  function crcValue(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function crc32(bytes) { return crcValue(bytes).toString(16).padStart(8, '0'); }
+
+  function toBase64(bytes) {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  }
+
+  function fromBase64(text) {
+    if (typeof text !== 'string' || text.length > MAX_FRAME_CHARS || !BASE64_PATTERN.test(text)) {
+      throw new Error('Invalid frame encoding.');
+    }
+    const binary = atob(text);
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    if (toBase64(bytes) !== text) throw new Error('Noncanonical frame encoding.');
+    return bytes;
+  }
+
+  function sanitizeName(value) {
+    let name = String(value || 'file.bin').normalize('NFC')
+      .replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g, '')
+      .replace(/[\\/:*?"<>|]/g, '_').trim().replace(/[. ]+$/g, '');
+    if (!name || name === '.' || name === '..') name = 'file.bin';
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name = '_' + name;
+    let result = '';
+    let length = 0;
+    for (const char of name) {
+      const bytes = encoder.encode(char).length;
+      if (length + bytes > 180) break;
+      result += char;
+      length += bytes;
+    }
+    return result.replace(/[. ]+$/g, '') || 'file.bin';
+  }
+
+  function normalizeMime(value) {
+    const mime = String(value || '').toLowerCase();
+    return mime.length <= 120 && /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(mime)
+      ? mime : 'application/octet-stream';
+  }
+
+  function checkInteger(value, min, max, label) {
+    if (!Number.isSafeInteger(value) || value < min || value > max) throw new Error('Invalid ' + label + '.');
+  }
+
+  function checkKeys(value, keys, label) {
+    if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== keys.length ||
+        keys.some(key => !Object.hasOwn(value, key))) throw new Error('Invalid ' + label + '.');
+  }
+
+  function namedError(name, message) {
+    const error = new Error(message);
+    error.name = name;
+    return error;
+  }
+
+  function validatePassphrase(passphrase) {
+    if (passphrase === undefined || passphrase === null || passphrase === '') {
+      throw namedError('PassphraseRequiredError', 'Enter the transfer passphrase to continue.');
+    }
+    if (typeof passphrase !== 'string' || passphrase.length < 12 || passphrase.length > 2048 ||
+        !passphrase.trim() || Array.from(passphrase).length < 12 || Array.from(passphrase).length > 1024) {
+      throw namedError('InvalidPassphraseError', 'Use a passphrase between 12 and 1,024 characters.');
+    }
+    for (let index = 0; index < passphrase.length; index++) {
+      const code = passphrase.charCodeAt(index);
+      if (code >= 0xd800 && code <= 0xdbff) {
+        const next = passphrase.charCodeAt(++index);
+        if (!(next >= 0xdc00 && next <= 0xdfff)) throw namedError('InvalidPassphraseError', 'The passphrase contains invalid text.');
+      } else if (code >= 0xdc00 && code <= 0xdfff) {
+        throw namedError('InvalidPassphraseError', 'The passphrase contains invalid text.');
+      }
+    }
+    return passphrase;
+  }
+
+  function randomBytes(length) {
+    if (!root.crypto || typeof root.crypto.getRandomValues !== 'function') throw new Error('Secure randomness is unavailable in this browser.');
+    return root.crypto.getRandomValues(new Uint8Array(length));
+  }
+
+  function generatePassphrase() {
+    return toBase64(randomBytes(24)).replace(/\+/g, '-').replace(/\//g, '_');
+  }
+
+  function validateFileDetails(value, payloadSize) {
+    if (typeof value.name !== 'string' || !value.name || encoder.encode(value.name).length > 180) {
+      throw new Error('Invalid file name.');
+    }
+    checkInteger(value.size, 0, MAX_FILE_BYTES, 'file size');
+    checkInteger(payloadSize, 0, MAX_FILE_BYTES, 'payload size');
+    if (value.encoding !== 'raw' && value.encoding !== 'gzip') throw new Error('Unknown file encoding.');
+    if (value.encoding === 'raw' && value.size !== payloadSize) throw new Error('Inconsistent raw file size.');
+    if (value.encoding === 'gzip' && (payloadSize === 0 || value.size === 0 || payloadSize >= value.size)) {
+      throw new Error('Inconsistent compressed file size.');
+    }
+    if (typeof value.sha256 !== 'string' || !HASH_PATTERN.test(value.sha256)) throw new Error('Invalid file hash.');
+    if (typeof value.mime !== 'string' || normalizeMime(value.mime) !== value.mime) throw new Error('Invalid file type.');
+  }
+
+  function validateManifest(value, maxChunkBytes = MAX_CHUNK_BYTES) {
+    const encrypted = value?.v === 2;
+    checkKeys(value, encrypted ? ENCRYPTED_META_KEYS : META_KEYS, 'transfer metadata');
+    if ((value.v !== 1 && value.v !== 2) || typeof value.id !== 'string' || !ID_PATTERN.test(value.id)) {
+      throw new Error('Unsupported transfer metadata.');
+    }
+    checkInteger(value.wireSize, encrypted ? 21 : 0, encrypted ? MAX_WIRE_BYTES : MAX_FILE_BYTES, 'transfer size');
+    checkInteger(value.chunkSize, MIN_CHUNK_BYTES, maxChunkBytes, 'chunk size');
+    checkInteger(value.total, 1, MAX_CHUNKS, 'chunk count');
+    if (value.total !== Math.max(1, Math.ceil(value.wireSize / value.chunkSize))) {
+      throw new Error('Chunk count does not match transfer size.');
+    }
+    if (encrypted) {
+      const details = value.encryption;
+      checkKeys(details, ENCRYPTION_KEYS, 'encryption parameters');
+      if (details.algorithm !== 'AES-256-GCM' || details.kdf !== 'PBKDF2-SHA256' || details.iterations !== PBKDF2_ITERATIONS) {
+        throw new Error('Unsupported encryption parameters.');
+      }
+      if (fromBase64(details.salt).length !== 16 || fromBase64(details.iv).length !== 12) {
+        throw new Error('Invalid encryption salt or nonce.');
+      }
+      return Object.freeze({
+        v: 2, id: value.id, wireSize: value.wireSize, chunkSize: value.chunkSize, total: value.total,
+        encryption: Object.freeze({
+          algorithm: details.algorithm, kdf: details.kdf, iterations: PBKDF2_ITERATIONS,
+          salt: details.salt, iv: details.iv
+        })
+      });
+    }
+    validateFileDetails(value, value.wireSize);
+    return Object.freeze({
+      v: 1, id: value.id, name: sanitizeName(value.name), size: value.size,
+      wireSize: value.wireSize, chunkSize: value.chunkSize, total: value.total,
+      encoding: value.encoding, sha256: value.sha256, mime: value.mime
+    });
+  }
+
+  function expectedChunkSize(manifest, index) {
+    return index < manifest.total - 1 ? manifest.chunkSize : manifest.wireSize - index * manifest.chunkSize;
+  }
+
+  function readManifest(bytes, id, maxChunkBytes = MAX_CHUNK_BYTES) {
+    if (bytes.length > MAX_METADATA_BYTES) throw new Error('Transfer metadata is too large.');
+    let value;
+    try { value = JSON.parse(decoder.decode(bytes)); } catch (_) { throw new Error('Unreadable transfer metadata.'); }
+    const manifest = validateManifest(value, maxChunkBytes);
+    if (manifest.id !== id) throw new Error('Transfer ID does not match metadata.');
+    return { kind: 'manifest', id, manifest };
+  }
+
+  function checkChunk(bytes, index, total, maxChunkBytes = MAX_CHUNK_BYTES) {
+    checkInteger(total, 1, MAX_CHUNKS, 'chunk count');
+    checkInteger(index, 0, total - 1, 'chunk index');
+    if (bytes.length > maxChunkBytes || (index < total - 1 && bytes.length < MIN_CHUNK_BYTES) ||
+        (bytes.length === 0 && (total !== 1 || index !== 0))) throw new Error('Invalid chunk length.');
+  }
+
+  function parseBinary(bytes) {
+    const type = bytes[4], headerSize = type === 0 ? 17 : 25;
+    if (type !== 0 && type !== 1) throw new Error('Unrecognized QR Transfer frame.');
+    if (bytes.length < headerSize + 4 || bytes.length > headerSize + 4 + (type === 0 ? MAX_METADATA_BYTES : MAX_CHUNK_BYTES)) {
+      throw new Error('Invalid binary frame length.');
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const end = bytes.length - 4;
+    if (crcValue(bytes.subarray(0, end)) !== view.getUint32(end, false)) {
+      throw new Error('Frame checksum failed. Scan the frame again.');
+    }
+    const id = Array.from(bytes.subarray(5, 17), byte => byte.toString(16).padStart(2, '0')).join('');
+    const payload = bytes.subarray(headerSize, end);
+    if (type === 0) return readManifest(payload, id);
+    const index = view.getUint32(17, false), total = view.getUint32(21, false);
+    checkChunk(payload, index, total);
+    return { kind: 'data', id, index, total, bytes: payload.slice() };
+  }
+
+  function parseFrame(text) {
+    if (ArrayBuffer.isView(text) && text.BYTES_PER_ELEMENT === 1) {
+      const bytes = new Uint8Array(text.buffer, text.byteOffset, text.byteLength);
+      if (bytes.length < 4 || bytes[0] !== 81 || bytes[1] !== 82 || bytes[2] !== 84) return null;
+      if (bytes[3] === 50) return parseBinary(bytes);
+      if (bytes[3] !== 49 || bytes[4] !== 124) return null;
+      if (bytes.length > MAX_FRAME_CHARS) throw new Error('QR frame is too large.');
+      try { text = decoder.decode(bytes); } catch (_) { throw new Error('Invalid text frame encoding.'); }
+    }
+    if (typeof text !== 'string' || !text.startsWith('QRT1|')) return null;
+    if (text.length > MAX_FRAME_CHARS) throw new Error('QR frame is too large.');
+    const parts = text.split('|');
+    if (parts[1] === 'M' && parts.length === 5) {
+      const [, , id, checksum, payload] = parts;
+      if (!ID_PATTERN.test(id) || !CRC_PATTERN.test(checksum)) throw new Error('Invalid metadata header.');
+      if (crc32(encoder.encode('QRT1|M|' + id + '|' + payload)) !== checksum) {
+        throw new Error('Metadata checksum failed. Scan the frame again.');
+      }
+      return readManifest(fromBase64(payload), id, MAX_TEXT_CHUNK_BYTES);
+    }
+    if (parts[1] === 'D' && parts.length === 7) {
+      const [, , id, indexText, totalText, checksum, payload] = parts;
+      if (!ID_PATTERN.test(id) || !/^(0|[1-9][0-9]*)$/.test(indexText) ||
+          !/^[1-9][0-9]*$/.test(totalText) || !CRC_PATTERN.test(checksum)) throw new Error('Invalid chunk header.');
+      const index = Number(indexText);
+      const total = Number(totalText);
+      if (crc32(encoder.encode(['QRT1', 'D', id, indexText, totalText, payload].join('|'))) !== checksum) {
+        throw new Error('Chunk checksum failed. Scan the frame again.');
+      }
+      const bytes = fromBase64(payload);
+      checkChunk(bytes, index, total, MAX_TEXT_CHUNK_BYTES);
+      return { kind: 'data', id, index, total, bytes };
+    }
+    throw new Error('Unrecognized QR Transfer frame.');
+  }
+
+  async function sha256(bytes) {
+    if (!root.crypto || !root.crypto.subtle) {
+      throw new Error('SHA-256 is unavailable here. Open this page over HTTPS or localhost.');
+    }
+    const hash = await root.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function deriveEncryptionKey(passphrase, salt) {
+    validatePassphrase(passphrase);
+    if (!root.crypto || !root.crypto.subtle) {
+      throw new Error('Encryption is unavailable here. Open this page over HTTPS or localhost.');
+    }
+    const passwordBytes = encoder.encode(passphrase);
+    let material;
+    try {
+      material = await root.crypto.subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveKey']);
+    } finally {
+      passwordBytes.fill(0);
+    }
+    return root.crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+      material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptEnvelope(payload, details, id, chunkSize, passphrase) {
+    const header = encoder.encode(JSON.stringify(details));
+    if (header.length > MAX_METADATA_BYTES) throw new Error('Private file metadata is too large.');
+    const plaintext = new Uint8Array(4 + header.length + payload.length);
+    new DataView(plaintext.buffer).setUint32(0, header.length, false);
+    plaintext.set(header, 4);
+    plaintext.set(payload, 4 + header.length);
+    const salt = randomBytes(16);
+    const iv = randomBytes(12);
+    const wireSize = plaintext.length + 16;
+    const manifest = validateManifest({
+      v: 2, id, wireSize, chunkSize, total: Math.max(1, Math.ceil(wireSize / chunkSize)),
+      encryption: {
+        algorithm: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iterations: PBKDF2_ITERATIONS,
+        salt: toBase64(salt), iv: toBase64(iv)
+      }
+    });
+    try {
+      const key = await deriveEncryptionKey(passphrase, salt);
+      const wire = new Uint8Array(await root.crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv, tagLength: 128, additionalData: encoder.encode(JSON.stringify(manifest)) }, key, plaintext
+      ));
+      return { wire, manifest };
+    } finally {
+      plaintext.fill(0);
+    }
+  }
+
+  async function decryptEnvelope(wire, manifest, passphrase) {
+    const key = await deriveEncryptionKey(passphrase, fromBase64(manifest.encryption.salt));
+    let plaintext;
+    try {
+      plaintext = new Uint8Array(await root.crypto.subtle.decrypt(
+        {
+          name: 'AES-GCM', iv: fromBase64(manifest.encryption.iv), tagLength: 128,
+          additionalData: encoder.encode(JSON.stringify(manifest))
+        }, key, wire
+      ));
+    } catch (_) {
+      throw namedError('DecryptionError', 'Could not decrypt the transfer. Check the passphrase; the recording may be damaged or altered.');
+    }
+    if (plaintext.length < 5) throw new Error('Invalid encrypted file envelope.');
+    const headerSize = new DataView(plaintext.buffer, plaintext.byteOffset, plaintext.byteLength).getUint32(0, false);
+    if (headerSize < 1 || headerSize > MAX_METADATA_BYTES || headerSize > plaintext.length - 4) {
+      throw new Error('Invalid encrypted file metadata size.');
+    }
+    let details;
+    try { details = JSON.parse(decoder.decode(plaintext.subarray(4, 4 + headerSize))); }
+    catch (_) { throw new Error('Unreadable encrypted file metadata.'); }
+    checkKeys(details, PRIVATE_META_KEYS, 'encrypted file metadata');
+    if (details.v !== 1) throw new Error('Unsupported encrypted file metadata.');
+    const payload = plaintext.subarray(4 + headerSize);
+    validateFileDetails(details, payload.length);
+    return {
+      payload,
+      manifest: Object.freeze({
+        ...manifest, name: sanitizeName(details.name), size: details.size, encoding: details.encoding,
+        sha256: details.sha256, mime: details.mime, encrypted: true
+      })
+    };
+  }
+
+  async function makeTransfer(file, options = {}) {
+    if (!file || typeof file.arrayBuffer !== 'function') throw new Error('Choose a file first.');
+    checkInteger(file.size, 0, MAX_FILE_BYTES, 'file size (maximum ' + MAX_FILE_BYTES / 1048576 + ' MiB)');
+    if (options.binary !== undefined && typeof options.binary !== 'boolean') throw new Error('Invalid binary transport option.');
+    const binary = options.binary === true;
+    const encrypted = Object.hasOwn(options, 'passphrase');
+    if (encrypted) validatePassphrase(options.passphrase);
+    const chunkSize = options.chunkSize === undefined ? DEFAULT_CHUNK_BYTES : options.chunkSize;
+    checkInteger(chunkSize, MIN_CHUNK_BYTES, binary ? MAX_CHUNK_BYTES : MAX_TEXT_CHUNK_BYTES, 'chunk size');
+    const original = new Uint8Array(await file.arrayBuffer());
+    if (original.length !== file.size) throw new Error('The file size changed while it was being read.');
+    const hash = await sha256(original);
+    let wire = original;
+    let encoding = 'raw';
+    if (options.compress !== false && typeof CompressionStream === 'function' && original.length > 0) {
+      const stream = new Blob([original]).stream().pipeThrough(new CompressionStream('gzip'));
+      const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+      if (compressed.length < original.length) { wire = compressed; encoding = 'gzip'; }
+    }
+    const identifier = randomBytes(12);
+    const id = Array.from(identifier, byte => byte.toString(16).padStart(2, '0')).join('');
+    let manifest;
+    if (encrypted) {
+      const protectedTransfer = await encryptEnvelope(wire, {
+        v: 1, name: sanitizeName(file.name), size: original.length, encoding, sha256: hash, mime: normalizeMime(file.type)
+      }, id, chunkSize, options.passphrase);
+      wire = protectedTransfer.wire;
+      manifest = protectedTransfer.manifest;
+    } else {
+      manifest = validateManifest({
+        v: 1, id, name: sanitizeName(file.name), size: original.length, wireSize: wire.length,
+        chunkSize, total: Math.max(1, Math.ceil(wire.length / chunkSize)), encoding, sha256: hash, mime: normalizeMime(file.type)
+      });
+    }
+    const total = manifest.total;
+    const chunks = Array.from({ length: total }, (_, index) => wire.subarray(index * chunkSize, (index + 1) * chunkSize));
+    function binaryFrame(type, payload, index) {
+      const headerSize = type === 0 ? 17 : 25;
+      const frame = new Uint8Array(headerSize + payload.length + 4);
+      const view = new DataView(frame.buffer);
+      frame.set([81, 82, 84, 50, type]);
+      frame.set(identifier, 5);
+      if (type === 1) { view.setUint32(17, index, false); view.setUint32(21, total, false); }
+      frame.set(payload, headerSize);
+      view.setUint32(frame.length - 4, crcValue(frame.subarray(0, frame.length - 4)), false);
+      return frame;
+    }
+    const metadata = encoder.encode(JSON.stringify(manifest));
+    const metaPayload = binary ? null : toBase64(metadata);
+    const manifestFrame = binary ? binaryFrame(0, metadata) :
+      ['QRT1', 'M', id, crc32(encoder.encode('QRT1|M|' + id + '|' + metaPayload)), metaPayload].join('|');
+    function dataFrame(index) {
+      checkInteger(index, 0, total - 1, 'chunk index');
+      if (binary) return binaryFrame(1, chunks[index], index);
+      const payload = toBase64(chunks[index]);
+      const header = ['QRT1', 'D', id, index, total].join('|');
+      return header + '|' + crc32(encoder.encode(header + '|' + payload)) + '|' + payload;
+    }
+    const interval = binary ? 32 : 10;
+    const frameCount = total + Math.ceil(total / interval);
+    function frameAt(index) {
+      checkInteger(index, 0, frameCount - 1, 'frame index');
+      const position = index % (interval + 1);
+      return position === 0 ? manifestFrame : dataFrame(Math.floor(index / (interval + 1)) * interval + position - 1);
+    }
+    return { manifest, chunks, manifestFrame, dataFrame, frameAt, frameCount };
+  }
+
+  async function decompressBounded(wire, expectedSize) {
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error('This browser cannot decompress gzip. Disable compression on the generator and prepare the file again.');
+    }
+    const reader = new Blob([wire]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    const pieces = [];
+    let size = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.length;
+        if (size > expectedSize || size > MAX_FILE_BYTES) {
+          await reader.cancel();
+          throw new Error('Decompressed data exceeds the declared file size.');
+        }
+        pieces.push(value);
+      }
+    } finally { reader.releaseLock(); }
+    if (size !== expectedSize) throw new Error('Decompressed file size does not match metadata.');
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const piece of pieces) { bytes.set(piece, offset); offset += piece.length; }
+    return bytes;
+  }
+
+  class Receiver {
+    constructor() { this._epoch = 0; this.reset(); }
+    reset() {
+      this._epoch++;
+      this._id = null;
+      this._manifest = null;
+      this._total = 0;
+      this._bytesReceived = 0;
+      this._chunks = new Map();
+      this._missingScan = 0;
+      this._missingCache = [];
+    }
+    accept(text) {
+      const frame = parseFrame(text);
+      if (!frame) return { status: 'ignored', kind: null, id: null };
+      const { kind, id } = frame;
+      if (this._id && this._id !== id) return { status: 'other-transfer', kind, id };
+      if (kind === 'manifest') {
+        const m = frame.manifest;
+        if (this._total && m.total !== this._total) throw new Error('Conflicting chunk counts for this transfer.');
+        if (this._manifest) {
+          if (JSON.stringify(m) !== JSON.stringify(this._manifest)) throw new Error('Conflicting metadata for this transfer.');
+          return { status: 'duplicate', kind, id };
+        }
+        for (const [index, bytes] of this._chunks) {
+          if (bytes.length !== expectedChunkSize(m, index)) throw new Error('Received chunk length does not match metadata.');
+        }
+        this._id = id;
+        this._manifest = m;
+        this._total = m.total;
+        return { status: 'accepted', kind, id };
+      }
+      if (this._total && frame.total !== this._total) throw new Error('Conflicting chunk counts for this transfer.');
+      if (this._manifest && frame.bytes.length !== expectedChunkSize(this._manifest, frame.index)) {
+        throw new Error('Chunk length does not match metadata.');
+      }
+      const previous = this._chunks.get(frame.index);
+      if (previous) {
+        if (previous.length !== frame.bytes.length || previous.some((byte, index) => byte !== frame.bytes[index])) {
+          throw new Error('Conflicting content for an already received chunk.');
+        }
+        return { status: 'duplicate', kind, id };
+      }
+      const limit = this._manifest?.v === 1 ? MAX_FILE_BYTES : MAX_WIRE_BYTES;
+      if (this._bytesReceived + frame.bytes.length > limit) throw new Error('Transfer exceeds the allowed size limit.');
+      this._id = id;
+      this._total = frame.total;
+      this._chunks.set(frame.index, frame.bytes);
+      this._bytesReceived += frame.bytes.length;
+      const missingIndex = this._missingCache.indexOf(frame.index + 1);
+      if (missingIndex !== -1) this._missingCache.splice(missingIndex, 1);
+      return { status: 'accepted', kind, id };
+    }
+    snapshot() {
+      while (this._missingScan < this._total && this._missingCache.length < 100) {
+        if (!this._chunks.has(this._missingScan)) this._missingCache.push(this._missingScan + 1);
+        this._missingScan += 1;
+      }
+      return {
+        id: this._id, manifest: this._manifest, received: this._chunks.size, total: this._total,
+        bytesReceived: this._bytesReceived, complete: Boolean(this._manifest && this._chunks.size === this._total),
+        encrypted: this._manifest?.v === 2, missing: this._missingCache.slice()
+      };
+    }
+    async assemble({ passphrase } = {}) {
+      if (!this.snapshot().complete) throw new Error('The transfer is incomplete. Keep scanning the QR sequence.');
+      const epoch = this._epoch;
+      let manifest = this._manifest;
+      if (this._bytesReceived !== manifest.wireSize) throw new Error('Transfer size does not match metadata.');
+      const wire = new Uint8Array(manifest.wireSize);
+      for (let index = 0; index < manifest.total; index++) {
+        const chunk = this._chunks.get(index);
+        if (!chunk || chunk.length !== expectedChunkSize(manifest, index)) throw new Error('A required chunk is missing or invalid.');
+        wire.set(chunk, index * manifest.chunkSize);
+      }
+      let payload = wire;
+      if (manifest.v === 2) {
+        const decrypted = await decryptEnvelope(wire, manifest, passphrase);
+        if (epoch !== this._epoch) throw new Error('This transfer was reset before verification finished.');
+        manifest = decrypted.manifest;
+        payload = decrypted.payload;
+      }
+      const bytes = manifest.encoding === 'gzip' ? await decompressBounded(payload, manifest.size) : payload;
+      if (bytes.length !== manifest.size) throw new Error('File size does not match metadata.');
+      const actualHash = await sha256(bytes);
+      if (epoch !== this._epoch) throw new Error('This transfer was reset before verification finished.');
+      if (actualHash !== manifest.sha256) throw new Error('SHA-256 verification failed. Reset the reader and transfer the file again.');
+      return { bytes, manifest };
+    }
+  }
+
+  function formatBytes(value) {
+    if (!Number.isFinite(value) || value < 0) return '—';
+    if (value < 1024) return value + ' B';
+    if (value < 1048576) return (value / 1024).toFixed(value < 10240 ? 1 : 0) + ' KiB';
+    return (value / 1048576).toFixed(2) + ' MiB';
+  }
+
+  const api = Object.freeze({
+    MAX_FILE_BYTES, MAX_WIRE_BYTES, DEFAULT_CHUNK_BYTES, MIN_CHUNK_BYTES, MAX_CHUNK_BYTES, MAX_TEXT_CHUNK_BYTES, MAX_CHUNKS,
+    makeTransfer, parseFrame, Receiver, sha256, crc32, toBase64, fromBase64, sanitizeName, formatBytes,
+    validatePassphrase, generatePassphrase
+  });
+  root.QRTransfer = api;
+})(typeof globalThis === 'object' ? globalThis : window);
+</script>
+  <script>(function (root, factory) {
+  'use strict';
+  const api = factory(root);
+  root.QRVideoExport = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
+  'use strict';
+
+  const MAX_VIDEO_BYTES = 256 * 1024 * 1024;
+  const EVENT_TIMEOUT_MS = 10000;
+  const activeCanvases = new WeakSet();
+  const mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4;codecs=avc1.42E01E', 'video/mp4'];
+  const levelOneIds = new Set([0x114d9b74, 0x1549a966, 0x1654ae6b, 0x1f43b675, 0x1c53bb6b, 0x1941a469, 0x1043a770, 0x1254c367]);
+
+  function error(name, message) { const value = new Error(message); value.name = name; return value; }
+  function aborted() { return error('AbortError', 'Video export was cancelled.'); }
+  function checkAbort(signal) { if (signal?.aborted) throw aborted(); }
+  function chooseType() {
+    if (typeof root.MediaRecorder !== 'function' || typeof root.MediaRecorder.isTypeSupported !== 'function') return null;
+    return mimeTypes.find(type => { try { return root.MediaRecorder.isTypeSupported(type); } catch (_) { return false; } }) || null;
+  }
+  function supported(canvas) { return !!canvas && typeof canvas.captureStream === 'function' && !!chooseType(); }
+  function stopTracks(stream) { stream?.getTracks().forEach(track => { try { track.stop(); } catch (_) {} }); }
+
+  function element(bytes, offset, limit) {
+    const start = offset;
+    function variable(isId) {
+      if (offset >= limit || bytes[offset] === 0) throw new Error('Invalid WebM element header.');
+      const first = bytes[offset];
+      let width = 1, marker = 128;
+      while (!(first & marker) && width <= 8) { marker /= 2; width++; }
+      if (width > (isId ? 4 : 8) || offset + width > limit) throw new Error('Invalid WebM element length.');
+      let value = isId ? first : first - marker;
+      let unknown = !isId && value === marker - 1;
+      for (let index = 1; index < width; index++) {
+        value = value * 256 + bytes[offset + index];
+        unknown = unknown && bytes[offset + index] === 255;
+      }
+      offset += width;
+      if (!unknown && !Number.isSafeInteger(value)) throw new Error('WebM element is too large.');
+      return {value, width, unknown};
+    }
+    const id = variable(true), sizeOffset = offset, size = variable(false);
+    const end = size.unknown ? limit : offset + size.value;
+    if (end > limit || end < offset) throw new Error('Truncated WebM element.');
+    return {id: id.value, start, sizeOffset, sizeWidth: size.width, dataStart: offset, end, unknown: size.unknown};
+  }
+
+  function unsigned(bytes, start, end, allowZero = false) {
+    if (end <= start || end - start > 8) throw new Error('Invalid WebM timestamp scale.');
+    let value = 0;
+    for (let index = start; index < end; index++) value = value * 256 + bytes[index];
+    if (!Number.isSafeInteger(value) || value < (allowZero ? 0 : 1)) throw new Error('Invalid WebM unsigned value.');
+    return value;
+  }
+
+  function encodedSize(size, minimumWidth) {
+    let width = minimumWidth;
+    while (width < 8 && size >= Math.pow(2, 7 * width) - 1) width++;
+    if (!Number.isSafeInteger(size) || size < 0 || size >= Math.pow(2, 7 * width) - 1) throw new Error('WebM size cannot be represented.');
+    const bytes = new Uint8Array(width);
+    for (let index = width - 1; index >= 0; index--) { bytes[index] = size % 256; size = Math.floor(size / 256); }
+    bytes[0] |= Math.pow(2, 8 - width);
+    return bytes;
+  }
+
+  async function finalizeWebm(blob, durationMs, {signal} = {}) {
+    checkAbort(signal);
+    if (!Number.isFinite(durationMs) || durationMs <= 0 || blob.size > MAX_VIDEO_BYTES) throw new Error('Invalid recording duration or size.');
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    checkAbort(signal);
+    const header = element(bytes, 0, bytes.length);
+    if (header.id !== 0x1a45dfa3 || header.unknown) throw new Error('The recording is not a supported WebM file.');
+    const segment = element(bytes, header.end, bytes.length);
+    if (segment.id !== 0x18538067 || segment.end !== bytes.length) throw new Error('Unsupported WebM segment layout.');
+    let info = null, duration = null, scale = 1000000, segmentCrc = false, infoCrc = false, offsetCrc = false;
+    const positions = [];
+    const indexContainers = new Set([0x114d9b74, 0x4dbb, 0x1c53bb6b, 0xbb, 0xb7, 0xdb]);
+    function inspectIndex(parent, depth = 0) {
+      if (depth > 4 || parent.unknown) throw new Error('Unsupported WebM seek index.');
+      for (let offset = parent.dataStart; offset < parent.end;) {
+        const child = element(bytes, offset, parent.end);
+        if (child.unknown) throw new Error('Unsupported WebM seek entry.');
+        if (child.id === 0xbf) offsetCrc = true;
+        if (child.id === 0x53ac || child.id === 0xf1 || child.id === 0x97) positions.push(child);
+        if (indexContainers.has(child.id)) inspectIndex(child, depth + 1);
+        offset = child.end;
+      }
+    }
+    for (let offset = segment.dataStart; offset < segment.end;) {
+      const part = element(bytes, offset, segment.end);
+      if (part.id === 0x1549a966) {
+        if (info || part.unknown) throw new Error('Unsupported WebM information layout.');
+        info = part;
+        for (let inner = part.dataStart; inner < part.end;) {
+          const child = element(bytes, inner, part.end);
+          if (child.unknown) throw new Error('Unsupported WebM information field.');
+          if (child.id === 0x2ad7b1) scale = unsigned(bytes, child.dataStart, child.end);
+          if (child.id === 0x4489) { if (duration) throw new Error('Duplicate WebM duration field.'); duration = child; }
+          if (child.id === 0xbf) infoCrc = true;
+          inner = child.end;
+        }
+      }
+      if (part.id === 0x114d9b74 || part.id === 0x1c53bb6b) inspectIndex(part);
+      if (part.id === 0xbf) segmentCrc = true;
+      if (part.id === 0x1f43b675) {
+        let inner = part.dataStart;
+        let clusterCrc = false, clusterPosition = false;
+        while (inner < part.end) {
+          const child = element(bytes, inner, part.end);
+          if (part.unknown && levelOneIds.has(child.id)) break;
+          if (child.unknown) throw new Error('Unsupported WebM cluster field.');
+          if (child.id === 0xa7) { positions.push(child); clusterPosition = true; }
+          if (child.id === 0xbf) clusterCrc = true;
+          inner = child.end;
+        }
+        if (clusterCrc && clusterPosition) offsetCrc = true;
+        if (part.unknown) { offset = inner; continue; }
+      } else if (part.unknown) throw new Error('Unsupported WebM streaming element.');
+      offset = part.end;
+    }
+    if (!info) throw new Error('The recording has no WebM information section.');
+    const ticks = durationMs * 1000000 / scale;
+    if (!Number.isFinite(ticks) || ticks <= 0) throw new Error('Invalid WebM duration value.');
+    if (duration) {
+      const length = duration.end - duration.dataStart;
+      if (length !== 4 && length !== 8) throw new Error('Invalid WebM duration field.');
+      const view = new DataView(bytes.buffer);
+      const existing = length === 4 ? view.getFloat32(duration.dataStart, false) : view.getFloat64(duration.dataStart, false);
+      if (Number.isFinite(existing) && existing > 0) return blob;
+      if (infoCrc || segmentCrc) throw new Error('Cannot finalize WebM duration with unsupported checksums.');
+      if (length === 4) view.setFloat32(duration.dataStart, ticks, false); else view.setFloat64(duration.dataStart, ticks, false);
+      return new Blob([bytes], {type: blob.type});
+    }
+    if (infoCrc || segmentCrc || offsetCrc) {
+      throw new Error('This browser produced a WebM layout that cannot be finalized safely. Try another supported browser.');
+    }
+    const addition = new Uint8Array(11);
+    addition.set([0x44, 0x89, 0x88]);
+    new DataView(addition.buffer).setFloat64(3, ticks, false);
+    const infoSize = encodedSize(info.end - info.dataStart + addition.length, info.sizeWidth);
+    const change = addition.length + infoSize.length - info.sizeWidth;
+    const movedAt = info.end - segment.dataStart;
+    for (const position of positions) {
+      let value = unsigned(bytes, position.dataStart, position.end, true);
+      if (value >= segment.end - segment.dataStart) throw new Error('Invalid WebM seek position.');
+      if (value < movedAt) continue;
+      value += change;
+      if (value >= Math.pow(2, 8 * (position.end - position.dataStart))) throw new Error('The WebM seek index has no room for duration metadata.');
+      for (let index = position.end - 1; index >= position.dataStart; index--) { bytes[index] = value % 256; value = Math.floor(value / 256); }
+    }
+    const segmentSize = segment.unknown ? bytes.subarray(segment.sizeOffset, segment.dataStart)
+      : encodedSize(segment.end - segment.dataStart + change, segment.sizeWidth);
+    const finalized = new Blob([
+      bytes.subarray(0, segment.sizeOffset), segmentSize,
+      bytes.subarray(segment.dataStart, info.sizeOffset), infoSize,
+      bytes.subarray(info.dataStart, info.end), addition, bytes.subarray(info.end)
+    ], {type: blob.type});
+    if (finalized.size > MAX_VIDEO_BYTES) throw new Error('The recorded video exceeds the 256 MiB export limit.');
+    return finalized;
+  }
+
+  async function record({canvas, frameCount, fps, drawFrame, onProgress = () => {}, signal}) {
+    checkAbort(signal);
+    if (!supported(canvas)) throw new Error('This browser cannot export canvas video. Record the displayed QR sequence instead.');
+    if (!Number.isSafeInteger(frameCount) || frameCount < 1 || !Number.isFinite(fps) || fps < 1 || fps > 8) throw new RangeError('Invalid video frame count or speed.');
+    if (typeof drawFrame !== 'function' || typeof onProgress !== 'function') throw new TypeError('Video export requires drawing and progress callbacks.');
+    if (activeCanvases.has(canvas)) throw new Error('A video export is already using this canvas.');
+    activeCanvases.add(canvas);
+    let stream, recorder, track, manual = false, failure = null, stopping = false, waitCancel = null;
+    let startTimer = null, stopTimer = null, startTime = 0, durationMs = 0, size = 0;
+    const chunks = [];
+    let startResolve, startReject, finishResolve, finishReject;
+    const started = new Promise((resolve, reject) => { startResolve = resolve; startReject = reject; });
+    const finished = new Promise((resolve, reject) => { finishResolve = resolve; finishReject = reject; });
+    started.catch(() => {}); finished.catch(() => {});
+    const draw = index => Promise.race([Promise.resolve().then(() => drawFrame(index)), finished]);
+    const check = () => { checkAbort(signal); if (failure) throw failure; };
+    const fail = reason => {
+      if (failure) return;
+      failure = reason;
+      startReject(reason); finishReject(reason);
+      if (waitCancel) waitCancel(reason);
+      if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (_) {} }
+      stopTracks(stream);
+    };
+    const onAbort = () => fail(aborted());
+    const onStart = () => { clearTimeout(startTimer); startTime = root.performance?.now() ?? Date.now(); startResolve(); };
+    const onData = event => {
+      if (failure || !event.data?.size) return;
+      if (size + event.data.size > MAX_VIDEO_BYTES) { fail(new Error('The recorded video exceeds the 256 MiB export limit.')); return; }
+      size += event.data.size; chunks.push(event.data);
+    };
+    const onError = () => fail(new Error('The browser could not encode this video. Try another supported browser.'));
+    const onStop = () => {
+      clearTimeout(stopTimer);
+      if (failure) return;
+      if (!stopping) { fail(new Error('Video recording stopped before every QR frame was recorded.')); return; }
+      if (!size) { fail(new Error('The browser produced an empty video.')); return; }
+      const mimeType = chunks.find(chunk => chunk.type)?.type || recorder.mimeType;
+      const container = String(mimeType || '').split(';')[0].trim().toLowerCase();
+      if (container !== 'video/webm' && container !== 'video/mp4') { fail(new Error('The browser returned an unsupported video format.')); return; }
+      finishResolve({blob: new Blob(chunks, {type: mimeType}), mimeType, extension: container === 'video/webm' ? 'webm' : 'mp4'});
+    };
+    const wait = milliseconds => new Promise((resolve, reject) => {
+      check();
+      const timer = setTimeout(() => { waitCancel = null; try { check(); resolve(); } catch (reason) { reject(reason); } }, milliseconds);
+      waitCancel = reason => { clearTimeout(timer); waitCancel = null; reject(reason); };
+    });
+    try {
+      signal?.addEventListener('abort', onAbort, {once: true});
+      await draw(0);
+      check();
+      stream = canvas.captureStream(0);
+      track = stream.getVideoTracks()[0];
+      if (!track) throw new Error('The canvas did not provide a video track.');
+      manual = typeof track.requestFrame === 'function';
+      if (!manual) { stopTracks(stream); stream = canvas.captureStream(fps); track = stream.getVideoTracks()[0]; }
+      if (!track) throw new Error('The canvas did not provide a video track.');
+      recorder = new root.MediaRecorder(stream, {mimeType: chooseType(), videoBitsPerSecond: 5000000});
+      recorder.addEventListener('start', onStart);
+      recorder.addEventListener('dataavailable', onData);
+      recorder.addEventListener('error', onError);
+      recorder.addEventListener('stop', onStop);
+      startTimer = setTimeout(() => fail(new Error('The video recorder did not start.')), EVENT_TIMEOUT_MS);
+      recorder.start(1000);
+      await started;
+      check();
+      const total = frameCount;
+      onProgress({frame: 0, total, percent: 0});
+      for (let index = 0; index < total; index++) {
+        check();
+        if (index !== 0) await draw(index);
+        check();
+        if (manual) track.requestFrame();
+        await wait(1000 / fps);
+        onProgress({frame: index + 1, total, percent: (index + 1) / total * 100});
+      }
+      check();
+      durationMs = (root.performance?.now() ?? Date.now()) - startTime;
+      stopping = true;
+      stopTimer = setTimeout(() => fail(new Error('The video recorder did not finish.')), EVENT_TIMEOUT_MS);
+      recorder.stop();
+      const result = await finished;
+      check();
+      if (result.extension === 'webm') result.blob = await finalizeWebm(result.blob, durationMs, {signal});
+      check();
+      return result;
+    } finally {
+      clearTimeout(startTimer); clearTimeout(stopTimer);
+      signal?.removeEventListener('abort', onAbort);
+      if (recorder) {
+        recorder.removeEventListener('start', onStart); recorder.removeEventListener('dataavailable', onData);
+        recorder.removeEventListener('error', onError); recorder.removeEventListener('stop', onStop);
+        if (recorder.state !== 'inactive') { try { recorder.stop(); } catch (_) {} }
+      }
+      stopTracks(stream);
+      chunks.length = 0;
+      activeCanvases.delete(canvas);
+    }
+  }
+
+  return Object.freeze({supported, record, finalizeWebm, MAX_VIDEO_BYTES});
+});
+
+(() => {
+  'use strict';
+  const previous = globalThis.QRVideoExport;
+  const limit = previous.MAX_VIDEO_BYTES || 256 * 1024 * 1024;
+  const active = new WeakSet();
+  const text = new TextEncoder();
+
+  function available(canvas) {
+    return !!canvas && typeof globalThis.VideoEncoder === 'function' &&
+      typeof globalThis.VideoFrame === 'function' && typeof globalThis.VideoEncoder.isConfigSupported === 'function';
+  }
+  function vint(value) {
+    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Invalid video element size.');
+    let width = 1;
+    while (width < 8 && value >= Math.pow(2, 7 * width) - 1) width++;
+    if (value >= Math.pow(2, 7 * width) - 1) throw new RangeError('Video element too large.');
+    const out = new Uint8Array(width);
+    for (let i = width - 1; i >= 0; i--) { out[i] = value & 255; value = Math.floor(value / 256); }
+    out[0] |= 1 << (8 - width);
+    return out;
+  }
+  function idBytes(id) {
+    const out = [];
+    do { out.unshift(id & 255); id = Math.floor(id / 256); } while (id);
+    return Uint8Array.from(out);
+  }
+  function unsigned(value) {
+    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Invalid video metadata.');
+    const result = [];
+    do { result.unshift(value & 255); value = Math.floor(value / 256); } while (value);
+    return Uint8Array.from(result);
+  }
+  function concat(parts) {
+    const length = parts.reduce((sum, part) => sum + part.byteLength, 0);
+    const result = new Uint8Array(length);
+    let offset = 0;
+    for (const part of parts) { result.set(part, offset); offset += part.byteLength; }
+    return result;
+  }
+  function element(id, value) {
+    const payload = typeof value === 'string' ? text.encode(value) : value;
+    return concat([idBytes(id), vint(payload.byteLength), payload]);
+  }
+  function group(id, elements) { return element(id, concat(elements)); }
+  function float64(value) {
+    const data = new Uint8Array(8);
+    new DataView(data.buffer).setFloat64(0, value, false);
+    return data;
+  }
+  function makeWebm(chunks, width, height, fps, totalFrames) {
+    const ebml = group(0x1a45dfa3, [
+      element(0x4286, unsigned(1)), element(0x42f7, unsigned(1)),
+      element(0x42f2, unsigned(4)), element(0x42f3, unsigned(8)),
+      element(0x4282, 'webm'), element(0x4287, unsigned(4)), element(0x4285, unsigned(2))
+    ]);
+    const info = group(0x1549a966, [
+      element(0x2ad7b1, unsigned(1000000)),
+      element(0x4489, float64(totalFrames * 1000 / fps)),
+      element(0x4d80, 'PassTheQR'), element(0x5741, 'PassTheQR')
+    ]);
+    const track = group(0xae, [
+      element(0xd7, unsigned(1)), element(0x73c5, unsigned(1)),
+      element(0x83, unsigned(1)), element(0x86, 'V_VP8'),
+      element(0x9c, unsigned(0)),
+      element(0x23e383, unsigned(Math.round(1e9 / fps))),
+      group(0xe0, [element(0xb0, unsigned(width)), element(0xba, unsigned(height))])
+    ]);
+    const tracks = group(0x1654ae6b, [track]);
+    const clusters = [];
+    let clusterTime = -1, blockParts = [];
+    function finishCluster() {
+      if (clusterTime < 0) return;
+      const timecode = element(0xe7, unsigned(clusterTime));
+      const payload = new Blob([timecode, ...blockParts]);
+      clusters.push(new Blob([idBytes(0x1f43b675), vint(payload.size), payload]));
+      blockParts = [];
+    }
+    for (const chunk of chunks) {
+      const timestamp = Math.round(chunk.timestamp / 1000);
+      if (clusterTime < 0 || timestamp - clusterTime >= 10000) {
+        finishCluster();
+        clusterTime = timestamp;
+      }
+      const delta = timestamp - clusterTime;
+      if (delta < 0 || delta > 32767) throw new Error('Invalid encoded frame timing.');
+      const prefix = new Uint8Array([0x81, (delta >> 8) & 255, delta & 255, chunk.type === 'key' ? 0x80 : 0]);
+      blockParts.push(idBytes(0xa3), vint(prefix.length + chunk.data.byteLength), prefix, chunk.data);
+    }
+    finishCluster();
+    const segmentBytes = info.byteLength + tracks.byteLength + clusters.reduce((sum, blob) => sum + blob.size, 0);
+    const totalBytes = ebml.byteLength + 4 + vint(segmentBytes).byteLength + segmentBytes;
+    if (totalBytes > limit) throw new Error('The video exceeds the 256 MiB export limit.');
+    return new Blob([ebml, idBytes(0x18538067), vint(segmentBytes), info, tracks, ...clusters], { type: 'video/webm' });
+  }
+
+  function aborted(signal) {
+    if (!signal?.aborted) return;
+    const error = new Error('Video export was cancelled.');
+    error.name = 'AbortError';
+    throw error;
+  }
+  async function fastRecord({canvas, frameCount, fps, drawFrame, onProgress = () => {}, signal}) {
+    aborted(signal);
+    if (!Number.isSafeInteger(frameCount) || frameCount < 1 || !Number.isFinite(fps) || fps < 1 || fps > 8) throw new RangeError('Invalid video frame count or speed.');
+    if (typeof drawFrame !== 'function' || typeof onProgress !== 'function') throw new TypeError('Invalid video callbacks.');
+    if (active.has(canvas)) throw new Error('A video export is already using this canvas.');
+    active.add(canvas);
+    let encoder = null;
+    let abortListener = null;
+    try {
+      await drawFrame(0);
+      aborted(signal);
+      const width = canvas.width, height = canvas.height;
+      if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) throw new Error('Invalid canvas dimensions.');
+      const config = {codec: 'vp8', width, height, bitrate: 5000000, framerate: fps, latencyMode: 'quality'};
+      const support = await globalThis.VideoEncoder.isConfigSupported(config);
+      if (!support?.supported) return null;
+      aborted(signal);
+      const chunks = [];
+      let bytes = 0, error = null;
+      encoder = new globalThis.VideoEncoder({
+        output(chunk) {
+          const data = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(data);
+          bytes += data.byteLength;
+          if (bytes > limit) { error = new Error('The video exceeds the 256 MiB export limit.'); return; }
+          chunks.push({timestamp: chunk.timestamp, type: chunk.type, data});
+        },
+        error(reason) { error = reason instanceof Error ? reason : new Error('The video encoder failed.'); }
+      });
+      encoder.configure(support.config || config);
+      abortListener = () => { try { encoder.reset(); } catch (_) {} };
+      signal?.addEventListener('abort', abortListener, {once: true});
+      for (let i = 0; i < frameCount; i++) {
+        aborted(signal);
+        if (error) throw error;
+        if (i) await drawFrame(i);
+        if (canvas.width !== width || canvas.height !== height) throw new Error('Video dimensions changed during encoding.');
+        const timestamp = Math.round(i * 1000000 / fps);
+        const duration = Math.round((i + 1) * 1000000 / fps) - timestamp;
+        const frame = new globalThis.VideoFrame(canvas, {timestamp, duration, alpha: 'discard'});
+        try { encoder.encode(frame, {keyFrame: true}); }
+        finally { frame.close(); }
+        if (encoder.encodeQueueSize > 3) await encoder.flush();
+        if (error) throw error;
+        onProgress({frame: i + 1, total: frameCount, percent: (i + 1) / frameCount * 100});
+        if (i % 8 === 7) await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      await encoder.flush();
+      aborted(signal);
+      if (error) throw error;
+      if (chunks.length !== frameCount) throw new Error('The video encoder skipped frames.');
+      return {blob: makeWebm(chunks, width, height, fps, frameCount), mimeType: 'video/webm', extension: 'webm', mode: 'direct'};
+    } catch (reason) {
+      aborted(signal);
+      throw reason;
+    } finally {
+      if (abortListener) signal?.removeEventListener('abort', abortListener);
+      if (encoder) { try { encoder.close(); } catch (_) {} }
+      active.delete(canvas);
+    }
+  }
+  async function record(options) {
+    if (active.has(options.canvas)) throw new Error('A video export is already using this canvas.');
+    if (available(options.canvas)) {
+      try {
+        const result = await fastRecord(options);
+        if (result) return result;
+      } catch (error) {
+        if (options.signal?.aborted || error?.name === 'AbortError' || /exceeds the 256 MiB|already using this canvas/.test(error?.message || '')) throw error;
+        if (!previous.supported(options.canvas)) throw error;
+      }
+    }
+    const result = await previous.record(options);
+    result.mode = 'realtime';
+    return result;
+  }
+  globalThis.QRVideoExport = Object.freeze({
+    ...previous,
+    supported: canvas => available(canvas) || previous.supported(canvas),
+    record,
+    fastSupported: available
+  });
+})();
+</script>
+  <script>(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const ui = {
+    saveVideo: $("save-video"), cancelVideo: $("cancel-video"),
+    passphrase: $("passphrase"), newKey: $("generate-key"), showKey: $("show-key"),
+    input: $("file-input"), choose: $("choose-button"), drop: $("drop-zone"),
+    summary: $("file-summary"), name: $("selected-name"), size: $("selected-size"),
+    chunk: $("chunk-size"), fps: $("frame-rate"), compress: $("compress"), prepare: $("prepare-button"),
+    status: $("generator-status"), original: $("original-size"), wire: $("wire-size"), count: $("chunk-count"),
+    estimate: $("loop-estimate"), integrity: $("integrity-details"), hash: $("file-hash"), id: $("transfer-id"),
+    encoding: $("transfer-encoding"), state: $("stream-state"), display: $("qr-display"), canvas: $("qr-canvas"),
+    placeholder: $("qr-placeholder"), position: $("frame-position"), kind: $("frame-kind"),
+    play: $("play-button"), previous: $("previous-button"), next: $("next-button"), fullscreen: $("fullscreen-button"), save: $("save-frame-button")
+  };
+  let selectedFile = null;
+  let transfer = null;
+  let frameIndex = 0;
+  let loops = 0;
+  let running = false;
+  let preparing = false;
+  let exportAbort = null;
+  let timer = null;
+  let epoch = 0;
+  let wakeLock = null;
+  let wakeLockPending = false;
+  const frameCache = new Map();
+
+  function setStatus(message, tone = "info") {
+    ui.status.textContent = message;
+    ui.status.dataset.tone = tone;
+  }
+
+  function updateButtons() {
+    const exporting = !!exportAbort;
+    const busy = preparing || exporting;
+    ui.prepare.disabled = !selectedFile || busy;
+    ui.prepare.textContent = preparing ? "Preparing file…" : "Generate QR sequence";
+    ui.play.disabled = !transfer || busy;
+    ui.previous.disabled = !transfer || running || busy;
+    ui.next.disabled = !transfer || running || busy;
+    ui.fullscreen.disabled = !transfer || busy || !ui.display.requestFullscreen;
+    ui.save.disabled = !transfer || busy;
+    ui.saveVideo.disabled = !transfer || busy || !QRVideoExport.supported(ui.canvas);
+    ui.cancelVideo.disabled = !exporting;
+    for (const element of [ui.input, ui.choose, ui.passphrase, ui.newKey, ui.showKey, ui.chunk, ui.fps, ui.compress]) element.disabled = exporting;
+    ui.play.textContent = running ? "Pause sequence" : loops || frameIndex ? "Resume sequence" : "Start sequence";
+    ui.state.textContent = exporting ? "Exporting video" : preparing ? "Preparing" : running ? "Sending" : transfer ? "Ready" : "No sequence";
+    ui.state.dataset.state = running ? "running" : "idle";
+  }
+
+  function releaseWakeLock() {
+    const lock = wakeLock;
+    wakeLock = null;
+    if (lock) lock.release().catch(() => {});
+  }
+
+  async function requestWakeLock() {
+    if (!navigator.wakeLock || wakeLock || wakeLockPending || !running || document.hidden) return;
+    const currentEpoch = epoch;
+    wakeLockPending = true;
+    try {
+      const lock = await navigator.wakeLock.request("screen");
+      if (!running || currentEpoch !== epoch) { await lock.release(); return; }
+      wakeLock = lock;
+      lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
+    } catch (_) {}
+    finally { wakeLockPending = false; }
+  }
+
+  function stopPlayback() {
+    running = false;
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    releaseWakeLock();
+    updateButtons();
+  }
+
+  function invalidateTransfer(message) {
+    if (exportAbort) exportAbort.abort();
+    epoch += 1;
+    preparing = false;
+    stopPlayback();
+    transfer = null;
+    frameIndex = 0;
+    loops = 0;
+    frameCache.clear();
+    ui.canvas.classList.add("hidden");
+    ui.placeholder.classList.remove("hidden");
+    ui.integrity.classList.add("hidden");
+    ui.original.textContent = "—";
+    ui.wire.textContent = "—";
+    ui.count.textContent = "—";
+    ui.estimate.textContent = "Video exports one pass. The reader repeats it automatically until all chunks are collected.";
+    if (QRVideoExport.supported(ui.canvas)) ui.saveVideo.title = "";
+    ui.position.textContent = "Frame — / —";
+    ui.kind.textContent = "Waiting";
+    updateButtons();
+    if (message) setStatus(message);
+  }
+
+  function chooseFile(file) {
+    invalidateTransfer();
+    selectedFile = null;
+    ui.summary.classList.add("hidden");
+    if (!file) { setStatus("Choose a file. A blank passphrase means no encryption."); updateButtons(); return; }
+    if (file.size > QRTransfer.MAX_FILE_BYTES) {
+      setStatus(`This file is ${QRTransfer.formatBytes(file.size)}. The maximum is ${QRTransfer.formatBytes(QRTransfer.MAX_FILE_BYTES)}.`, "error");
+      updateButtons();
+      return;
+    }
+    selectedFile = file;
+    ui.name.textContent = file.name || "file.bin";
+    ui.size.textContent = QRTransfer.formatBytes(file.size);
+    ui.summary.classList.remove("hidden");
+    setStatus("File selected. Generate a sequence with an optional passphrase.");
+    updateButtons();
+  }
+
+  function duration() {
+    const seconds = transfer.frameCount / Number(ui.fps.value);
+    return seconds < 60 ? `${Math.ceil(seconds)} s` : seconds < 3600 ? `${Math.ceil(seconds / 60)} min` : `${(seconds / 3600).toFixed(1)} h`;
+  }
+
+  function updateEstimate() {
+    if (!transfer) return;
+    const direct = QRVideoExport.fastSupported(ui.canvas);
+    ui.estimate.textContent = `${transfer.frameCount.toLocaleString()} frames. ${direct ? "Direct video encoding when supported; otherwise real-time recording." : `Real-time recording takes approximately ${duration()}.`} The reader repeats the video automatically.`;
+    if (QRVideoExport.supported(ui.canvas)) ui.saveVideo.title = direct ? "Direct video encoding where supported; recording fallback available." : `Nominal recording time: ${duration()}.`;
+  }
+
+  function renderFrame() {
+    if (!transfer) return;
+    const payload = transfer.frameAt(frameIndex);
+    let qr = frameCache.get(frameIndex);
+    if (!qr) {
+      qr = QRCodec.encodeBytes(payload, {level: "M"});
+      frameCache.set(frameIndex, qr);
+      if (frameCache.size > 40) frameCache.delete(frameCache.keys().next().value);
+    }
+    const border = 4;
+    const cells = qr.size + border * 2;
+    const scale = Math.max(1, Math.floor(1000 / cells));
+    const size = exportAbort ? 1000 : cells * scale;
+    const offset = Math.floor((size - cells * scale) / 2);
+    if (ui.canvas.width !== size) ui.canvas.width = size;
+    if (ui.canvas.height !== size) ui.canvas.height = size;
+    const ctx = ui.canvas.getContext("2d", { alpha: false });
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#000000";
+    for (let y = 0; y < qr.size; y += 1) {
+      let run = -1;
+      for (let x = 0; x <= qr.size; x += 1) {
+        const dark = x < qr.size && qr.getModule(x, y);
+        if (dark && run < 0) run = x;
+        else if (!dark && run >= 0) {
+          ctx.fillRect(offset + (run + border) * scale, offset + (y + border) * scale, (x - run) * scale, scale);
+          run = -1;
+        }
+      }
+    }
+    ui.placeholder.classList.add("hidden");
+    ui.canvas.classList.remove("hidden");
+    ui.position.textContent = `Frame ${(frameIndex + 1).toLocaleString()} / ${transfer.frameCount.toLocaleString()}`;
+    const frame = QRTransfer.parseFrame(payload);
+    ui.kind.textContent = frame.kind === "manifest" ? `File metadata · loop ${loops + 1}` : `Data ${frame.index + 1} / ${frame.total} · loop ${loops + 1}`;
+    ui.canvas.setAttribute("aria-label", `QR transfer frame ${frameIndex + 1} of ${transfer.frameCount}`);
+  }
+
+  function scheduleTick() {
+    if (!running || !transfer) return;
+    timer = setTimeout(() => {
+      timer = null;
+      if (!running || !transfer) return;
+      frameIndex += 1;
+      if (frameIndex >= transfer.frameCount) { frameIndex = 0; loops += 1; }
+      try { renderFrame(); scheduleTick(); }
+      catch (error) { stopPlayback(); setStatus(`Cannot render this QR frame: ${error.message}`, "error"); }
+    }, 1000 / Number(ui.fps.value));
+  }
+
+  async function prepareTransfer() {
+    if (!selectedFile || preparing || exportAbort) return;
+    let secret = ui.passphrase.value;
+    try { if (secret !== "") QRTransfer.validatePassphrase(secret); }
+    catch (error) { setStatus(error.message, "error"); return; }
+    invalidateTransfer();
+    const requestEpoch = epoch;
+    const file = selectedFile;
+    preparing = true;
+    updateButtons();
+    setStatus(secret === "" ? "Preparing unencrypted sequence…" : "Encrypting the file and preparing its QR sequence…");
+    try {
+      const nextTransfer = await QRTransfer.makeTransfer(file, {
+        chunkSize: Number(ui.chunk.value),
+        compress: ui.compress.checked,
+        ...(secret === "" ? {} : { passphrase: secret }),
+        binary: true
+      });
+      if (requestEpoch !== epoch) return;
+      transfer = nextTransfer;
+      frameIndex = 0;
+      loops = 0;
+      renderFrame();
+      ui.original.textContent = QRTransfer.formatBytes(file.size);
+      ui.wire.textContent = QRTransfer.formatBytes(transfer.manifest.wireSize);
+      ui.count.textContent = transfer.manifest.total.toLocaleString();
+      ui.hash.textContent = transfer.manifest.v === 2 ? "Protected inside the encrypted payload" : transfer.manifest.sha256;
+      ui.id.textContent = transfer.manifest.id;
+      ui.encoding.textContent = transfer.manifest.v === 2 ? "AES-256-GCM" : `Unencrypted · ${transfer.manifest.encoding}`;
+      ui.integrity.classList.remove("hidden");
+      updateEstimate();
+      setStatus(transfer.manifest.v === 2 ? "Encrypted sequence ready. Keep the passphrase separately and enter it in the reader." : "Unencrypted sequence ready. Anyone with the recording can read it.", transfer.manifest.v === 2 ? "success" : "warning");
+    } catch (error) {
+      if (requestEpoch !== epoch) return;
+      transfer = null;
+      ui.canvas.classList.add("hidden");
+      ui.placeholder.classList.remove("hidden");
+      setStatus(`Could not prepare the file: ${error.message}`, "error");
+    } finally {
+      secret = "";
+      if (requestEpoch === epoch) { preparing = false; updateButtons(); }
+    }
+  }
+
+  function stepFrame(delta) {
+    if (!transfer || running) return;
+    frameIndex = (frameIndex + delta + transfer.frameCount) % transfer.frameCount;
+    try { renderFrame(); updateButtons(); }
+    catch (error) { setStatus(`Cannot render this QR frame: ${error.message}`, "error"); }
+  }
+
+  ui.choose.addEventListener("click", () => ui.input.click());
+  ui.input.addEventListener("change", () => { chooseFile(ui.input.files[0]); ui.input.value = ""; });
+  ui.prepare.addEventListener("click", prepareTransfer);
+  ui.passphrase.addEventListener("input", () => invalidateTransfer("Passphrase changed. Generate a new sequence; reset the reader before scanning a new transfer."));
+  ui.showKey.addEventListener("change", () => { ui.passphrase.type = ui.showKey.checked ? "text" : "password"; });
+  ui.newKey.addEventListener("click", () => {
+    try {
+      ui.passphrase.value = QRTransfer.generatePassphrase();
+      invalidateTransfer("Random key generated. Use Show to record it privately, then enter the same key in the reader. It is not included in QR frames.");
+    } catch (error) { setStatus(error.message, "error"); }
+  });
+  ui.chunk.addEventListener("change", () => invalidateTransfer(selectedFile ? "Data size changed. Generate a new sequence and reset the reader before scanning it." : undefined));
+  ui.compress.addEventListener("change", () => invalidateTransfer(selectedFile ? "Compression changed. Generate a new sequence and reset the reader before scanning it." : undefined));
+  ui.fps.addEventListener("change", () => {
+    updateEstimate();
+    if (running) { if (timer !== null) clearTimeout(timer); scheduleTick(); }
+  });
+  ui.play.addEventListener("click", () => {
+    if (!transfer || preparing || exportAbort) return;
+    if (running) { stopPlayback(); setStatus("Sequence paused. The reader keeps the frames it has already collected."); }
+    else {
+      running = true;
+      updateButtons();
+      setStatus("Sending continuously. Stop when the reader reports a verified file.", "success");
+      requestWakeLock();
+      scheduleTick();
+    }
+  });
+  ui.previous.addEventListener("click", () => stepFrame(-1));
+  ui.next.addEventListener("click", () => stepFrame(1));
+  ui.fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await ui.display.requestFullscreen();
+    } catch (_) { setStatus("Fullscreen is unavailable. Enlarge the browser window to make the QR code easier to scan.", "warning"); }
+  });
+  ui.save.addEventListener("click", () => {
+    if (!transfer) return;
+    const exportEpoch = epoch;
+    const exportIndex = frameIndex;
+    const exportId = transfer.manifest.id;
+    ui.canvas.toBlob((blob) => {
+      if (!blob || exportEpoch !== epoch) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `passtheqr-${exportId}-frame-${String(exportIndex + 1).padStart(5, "0")}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }, "image/png");
+  });
+
+  ui.saveVideo.addEventListener("click", async () => {
+    if (!transfer || preparing || exportAbort) return;
+    stopPlayback();
+    const current = transfer, savedIndex = frameIndex, token = epoch;
+    const controller = new AbortController();
+    exportAbort = controller;
+    updateButtons();
+    setStatus(`Exporting video locally. Direct encoding is used when supported; recording fallback takes approximately ${duration()}. Keep this tab visible.`);
+    try {
+      const result = await QRVideoExport.record({
+        canvas: ui.canvas, frameCount: current.frameCount, fps: Number(ui.fps.value), signal: controller.signal,
+        drawFrame: (position) => { if (token !== epoch) throw new Error("Transfer changed."); frameIndex = position; renderFrame(); },
+        onProgress: (progress) => { if (token === epoch) setStatus(`Exporting video: ${Math.floor(progress.percent)}% · ${progress.frame} / ${progress.total} frames. Keep this tab visible.`); }
+      });
+      if (token !== epoch || controller.signal.aborted) return;
+      const url = URL.createObjectURL(result.blob), link = document.createElement("a");
+      link.href = url;
+      link.download = `passtheqr-${current.manifest.id}.${result.extension}`;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setStatus(current.manifest.v === 2 ? "Single-pass video ready. Keep the passphrase separate." : "Unencrypted video ready. Anyone with the recording can read it.", current.manifest.v === 2 ? "success" : "warning");
+    } catch (error) {
+      if (token === epoch) {
+        const cancelled = controller.signal.aborted || error?.name === "AbortError";
+        setStatus(cancelled ? "Video export cancelled. Your sequence is still ready." : `Could not record video: ${error.message}`, cancelled ? "info" : "error");
+      }
+    } finally {
+      if (exportAbort === controller) exportAbort = null;
+      if (token === epoch && transfer === current) { frameIndex = savedIndex; renderFrame(); }
+      updateButtons();
+    }
+  });
+  ui.cancelVideo.addEventListener("click", () => { if (exportAbort) exportAbort.abort(); });
+  if (!QRVideoExport.supported(ui.canvas)) ui.saveVideo.title = "This browser cannot export a canvas video. Record the displayed sequence with another device.";
+
+  let dragDepth = 0;
+  ui.drop.addEventListener("dragenter", (event) => { event.preventDefault(); dragDepth += 1; ui.drop.classList.add("is-dragging"); });
+  ui.drop.addEventListener("dragover", (event) => { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"; });
+  ui.drop.addEventListener("dragleave", (event) => { event.preventDefault(); dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) ui.drop.classList.remove("is-dragging"); });
+  ui.drop.addEventListener("drop", (event) => {
+    event.preventDefault(); dragDepth = 0; ui.drop.classList.remove("is-dragging");
+    const files = event.dataTransfer?.files;
+    if (files?.length) {
+      chooseFile(files[0]);
+      if (files.length > 1 && selectedFile) setStatus("Selected the first dropped file. Transfer one file at a time.", "warning");
+    }
+  });
+  window.addEventListener("dragover", (event) => event.preventDefault());
+  window.addEventListener("drop", (event) => event.preventDefault());
+  window.addEventListener("pagehide", () => { invalidateTransfer("Generate a new sequence to continue."); ui.passphrase.value = ""; ui.showKey.checked = false; ui.passphrase.type = "password"; });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && running) requestWakeLock();
+    if (document.hidden && running) setStatus("Keep this tab visible: browsers may slow the sequence in background tabs.", "warning");
+    else if (running) setStatus("Sending continuously. Stop when the reader reports a verified file.", "success");
+  });
+
+  updateButtons();
+})();
+</script>
+</body>
+</html>

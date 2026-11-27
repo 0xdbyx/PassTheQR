@@ -1,0 +1,37 @@
+name: Deploy full editions to Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'full/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - name: Prepare full HTML files
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages"
+          cp full/passtheqr-generator.html full/passtheqr-reader.html full/passtheqr-mobile.html "$RUNNER_TEMP/pages/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/pages
+      - uses: actions/deploy-pages@v5
+        id: deployment
